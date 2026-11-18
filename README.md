@@ -251,6 +251,7 @@ The portfolio is stable, feature-complete, and verified:
 ---
 
 ## 📬 Contact & Links
+![GitHub Stats](https://ghstats.dev/api/card?username=Sumedh&theme=gruvbox&border_radius=11.5&size=compact)
 
 * **Live Portfolio:** [sumedhgaikwad.com](https://sumedhgaikwad.com)
 * **Resume:** [sumedhgaikwad.com/resume.pdf](https://sumedhgaikwad.com/resume.pdf)
