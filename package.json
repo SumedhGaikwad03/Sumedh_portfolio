@@ -7,26 +7,33 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/alex-brush": "^6.0.2",
+    "@fontsource/geist-mono": "^6.0.2",
+    "@fontsource/geist-sans": "^6.0.2",
+    "@fontsource/newsreader": "^6.0.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
     "autoprefixer": "^10.5.4",
-    "framer-motion": "^12.43.0",
-    "lucide-react": "^0.383.0",
+    "jsdom": "^31.3.0",
     "oxlint": "^1.71.0",
     "postcss": "^8.5.24",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
-    "vite": "^8.1.1"
+    "vite": "^8.1.1",
+    "vitest": "^5.1.2"
   }
 }

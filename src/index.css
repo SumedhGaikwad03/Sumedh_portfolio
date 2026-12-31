@@ -1,125 +1,152 @@
 @import "tailwindcss";
 
 @theme {
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-signature: "Alex Brush", Georgia, cursive;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-bg: #0B0D0F;
-  --color-surface: #111418;
-  --color-surface-elevated: #161A20;
-  --color-surface-hover: #1A2027;
-  --color-ink: #F2F4F5;
-  --color-slate: #8D969F;
-  --color-slate-light: #59616A;
-  --color-border: #242A30;
-  --color-border-subtle: #181C22;
-  --color-border-bright: #3D4652;
-  --color-accent: #7AA2F7;
-  --color-accent-soft: rgba(122, 162, 247, 0.12);
-  --color-terminal: #7EE787;
-  --color-terminal-soft: rgba(126, 231, 135, 0.12);
-  --color-live: #7EE787;
+  --color-bg: #FFFFFF;
+  --color-surface: #F8FAFC;
+  --color-surface-2: #F1F5F9;
+  --color-border: #E2E8F0;
+  --color-border-hover: #CBD5E1;
+  --color-text: #0F172A;
+  --color-muted: #475569;
+  --color-faint: #5B6778;
+  --color-accent: #00538C;
+  --color-on-accent: #FFFFFF;
+  --color-ok: #16A34A;
+}
+
+:root {
+  color-scheme: light;
+  --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: #0B0D0F;
+  background-color: var(--color-bg);
 }
 
 body {
+  margin: 0;
   background-color: var(--color-bg);
-  color: var(--color-ink);
+  color: var(--color-text);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  position: relative;
-}
-
-/* Subtle Technical Ambient & Grid Background */
-.bg-tech-grid {
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgba(122, 162, 247, 0.05) 0%, transparent 65%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px;
-  background-position: center top, 0 0, 0 0;
 }
 
 ::selection {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+  background-color: rgba(0, 83, 140, 0.14);
+  color: var(--color-text);
 }
 
 :focus-visible {
-  outline: 1px solid var(--color-accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* Custom Cursor Desktop Native Pointer Override */
-@media (hover: hover) and (pointer: fine) {
-  html.has-custom-cursor,
-  html.has-custom-cursor body,
-  html.has-custom-cursor a,
-  html.has-custom-cursor button,
-  html.has-custom-cursor [role="button"] {
-    cursor: none !important;
-  }
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 60;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-border-hover);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: top 160ms var(--ease-calm);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.signature-wordmark {
+  font-family: var(--font-signature);
+  letter-spacing: 0.01em;
+}
+
+.editorial-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(0, 83, 140, 0.35);
+  transition:
+    color 160ms var(--ease-calm),
+    text-decoration-color 160ms var(--ease-calm);
+}
+
+.editorial-link:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+.interactive-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  transition:
+    background-color 160ms var(--ease-calm),
+    border-color 160ms var(--ease-calm),
+    transform 160ms var(--ease-calm),
+    box-shadow 160ms var(--ease-calm);
+}
+
+.interactive-card:hover {
+  background-color: var(--color-surface-2);
+  border-color: var(--color-border-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -16px rgba(15, 23, 42, 0.14);
+}
+
+.interactive-control {
+  transition:
+    background-color 160ms var(--ease-calm),
+    border-color 160ms var(--ease-calm),
+    color 160ms var(--ease-calm);
+}
+
+.arrow-shift {
+  transition: transform 160ms var(--ease-calm);
+}
+
+.group:hover .arrow-shift,
+a:hover .arrow-shift,
+button:hover .arrow-shift {
+  transform: translateX(2px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
 
-.mono-label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-slate);
-}
+  .interactive-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
 
-.mono-code {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-}
-
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-terminal);
-  box-shadow: 0 0 0 0 rgba(126, 231, 135, 0.5);
-  animation: pulse-dot 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes pulse-dot {
-  0% { box-shadow: 0 0 0 0 rgba(126, 231, 135, 0.4); }
-  60% { box-shadow: 0 0 0 5px rgba(126, 231, 135, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(126, 231, 135, 0); }
-}
-
-/* Custom interactive surfaces */
-.terminal-card {
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
-}
-
-.terminal-card:hover {
-  border-color: var(--color-border-bright);
-}
-
-.terminal-pill {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 4px;
-  border: 1px solid var(--color-border);
-  background-color: var(--color-surface);
-  color: var(--color-slate);
+  .group:hover .arrow-shift,
+  a:hover .arrow-shift,
+  button:hover .arrow-shift {
+    transform: none !important;
+  }
 }
