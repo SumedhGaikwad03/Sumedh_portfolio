@@ -26,7 +26,7 @@ export default function ProjectPage() {
   const nextProject = projectsData[(projectIndex + 1) % projectsData.length];
 
   return (
-    <article className="mx-auto max-w-[820px] px-5 pt-12 pb-28 md:px-8 md:pt-16 md:pb-32 space-y-14">
+    <article className="mx-auto max-w-[1140px] px-5 pt-10 pb-28 sm:px-8 md:pt-14 md:pb-32 space-y-12">
       {/* Back link + Header */}
       <header className="space-y-6">
         <Link
@@ -38,7 +38,6 @@ export default function ProjectPage() {
         </Link>
 
         <div className="space-y-3">
-          <div className="font-mono text-[12.5px] text-accent">{project.repoSlug}</div>
           <h1 className="font-serif text-[36px] md:text-[46px] font-normal leading-[1.1] tracking-[-0.02em] text-text">
             {project.name}
           </h1>
@@ -51,14 +50,14 @@ export default function ProjectPage() {
           {project.stack.map((item) => (
             <span
               key={item}
-              className="rounded-[6px] border border-border bg-surface px-2.5 py-1 font-mono text-[12.5px] text-muted"
+              className="rounded-[6px] border border-border bg-surface px-2.5 py-1 font-mono text-[14px] text-muted"
             >
               {item}
             </span>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 font-mono text-[13.5px]">
+        <div className="flex flex-wrap items-center gap-5 font-mono text-[14px]">
           <a
             href={project.liveUrl}
             target="_blank"
@@ -108,8 +107,8 @@ export default function ProjectPage() {
       <section aria-labelledby="implementation-heading" className="space-y-5">
         <SectionHeading id="implementation-heading" title="Implementation" />
 
-        <div className="rounded-[12px] border border-border bg-surface p-6 space-y-5">
-          <ul className="max-w-[62ch] space-y-2.5 text-[15.5px] text-muted leading-relaxed">
+        <div className="glass-card p-6 space-y-5">
+          <ul className="max-w-[66ch] space-y-2.5 text-[16px] text-muted leading-relaxed">
             {project.points.map((point) => (
               <li key={point} className="flex items-start gap-2.5">
                 <span className="text-faint select-none" aria-hidden="true">
@@ -122,10 +121,10 @@ export default function ProjectPage() {
 
           {(project.deployment || project.hostingSummary) && (
             <div className="border-t border-border pt-4 space-y-1">
-              <span className="block font-mono text-[12px] font-medium text-accent">
+              <span className="block text-[14px] font-medium text-text">
                 Deployment
               </span>
-              <p className="max-w-[62ch] text-[15px] text-text leading-relaxed">
+              <p className="max-w-[66ch] text-[15.5px] text-muted leading-relaxed">
                 {project.deployment ?? project.hostingSummary}
               </p>
             </div>
@@ -141,15 +140,15 @@ export default function ProjectPage() {
           {project.decisions.map((decision) => (
             <div
               key={decision.title}
-              className="rounded-[12px] border border-border bg-surface p-5 space-y-2.5 min-w-0"
+              className="glass-card p-5 space-y-2.5 min-w-0"
             >
-              <h3 className="text-[16px] font-semibold text-text leading-snug">
+              <h3 className="text-[17px] font-semibold text-text leading-snug">
                 {decision.title}
               </h3>
-              <p className="text-[14px] text-muted leading-relaxed">
+              <p className="text-[15px] text-muted leading-relaxed">
                 {decision.detail}
               </p>
-              <p className="text-[13px] text-faint border-t border-border pt-2.5 leading-relaxed">
+              <p className="text-[14px] text-faint border-t border-border pt-2.5 leading-relaxed">
                 Tradeoff: {decision.tradeoff}
               </p>
             </div>

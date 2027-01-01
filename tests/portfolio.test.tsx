@@ -9,7 +9,6 @@ import {
   projectsData,
   experienceData,
   educationInfo,
-  researchNote,
   stackGroups,
 } from "../src/content";
 
@@ -29,40 +28,83 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
     window.localStorage.clear();
   });
 
-  it("renders Home with one h1, first-principles intro, Currently Building loop, 3 Selected Work cards, Experience, Skills, Academics, and Contact", () => {
+  it("renders Home with one h1, header nav, alternating Selected Work, Currently Building, How I Work, Experience, Skills, Academics, and Contact", () => {
     renderRoute("/");
 
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent(/first principles/i);
+    expect(headings[0]).toHaveTextContent("I build from first principles and ship to production.");
 
     expect(screen.getByText(/Applied AI Engineer/)).toBeInTheDocument();
-    expect(screen.getByText(/Full-Stack Developer/)).toBeInTheDocument();
-    expect(screen.getByText("Pune, India")).toBeInTheDocument();
-    expect(screen.getByText("OPEN_TO_WORK")).toBeInTheDocument();
+    expect(screen.getByText(/Full-Stack & Backend Developer/)).toBeInTheDocument();
+    const headerNav = screen.getByRole("navigation", { name: "Primary navigation" });
+    expect(headerNav).toBeInTheDocument();
+    expect(within(headerNav).queryByRole("link", { name: /Resume/i })).toBeNull();
 
-    // Currently Building flow (no repo or demo links inside #building)
+    // Tilted Name Sticker & updated warm bio
+    const heroSection = document.getElementById("hero")!;
+    expect(
+      within(heroSection).getByLabelText("Sumedh Gaikwad — From Pune, currently in Noida")
+    ).toBeInTheDocument();
+    expect(
+      within(heroSection).getByText(
+        /a computer engineering graduate with honours in AI and ML, from Pune and currently in Noida/
+      )
+    ).toBeInTheDocument();
+    expect(within(heroSection).getByRole("link", { name: /Resume/i })).toHaveAttribute(
+      "href",
+      siteProfile.resumeUrl
+    );
+
+    // Currently Building serif line (no extra track cards, zero links inside #building)
     const buildingSection = document.getElementById("building")!;
-    expect(within(buildingSection).getByText("AI App Builder (Lovable-Scale Replica)")).toBeInTheDocument();
-    expect(within(buildingSection).getByText("IN_PROGRESS")).toBeInTheDocument();
-    expect(within(buildingSection).getByText("PROMPT")).toBeInTheDocument();
-    expect(within(buildingSection).getByText("GENERATE")).toBeInTheDocument();
-    expect(within(buildingSection).getByText("BUILD & VERIFY")).toBeInTheDocument();
-    expect(within(buildingSection).getByText("SELF-HEAL")).toBeInTheDocument();
+    expect(within(buildingSection).getByText("AI App Builder with self-verifying code generation")).toBeInTheDocument();
+    expect(within(buildingSection).getByText("In progress")).toBeInTheDocument();
+    expect(within(buildingSection).getByText("Prompt it.")).toBeInTheDocument();
+    expect(within(buildingSection).getByText("Generate it.")).toBeInTheDocument();
+    expect(within(buildingSection).getByText("Break it.")).toBeInTheDocument();
+    expect(within(buildingSection).getByText("Fix it.")).toBeInTheDocument();
+    expect(within(buildingSection).getByText("Ship it.")).toBeInTheDocument();
+    expect(
+      within(buildingSection).getByText(
+        "Every build is checked. Failures go back into the loop until it passes."
+      )
+    ).toBeInTheDocument();
+    expect(within(buildingSection).queryByText("Production systems")).toBeNull();
     expect(within(buildingSection).queryAllByRole("link")).toHaveLength(0);
 
-    // First-principles scroll editorial band (Reason, Architect, Build)
-    expect(screen.getByText("Reason")).toBeInTheDocument();
-    expect(screen.getByText("Architect")).toBeInTheDocument();
-    expect(screen.getByText("Build")).toBeInTheDocument();
+    // How I Work cards (Reason, Architect, Build — proof lines removed)
+    const approachSection = document.getElementById("approach")!;
+    expect(within(approachSection).getByText("Reason")).toBeInTheDocument();
+    expect(within(approachSection).getByText("Architect")).toBeInTheDocument();
+    expect(within(approachSection).getByText("Build")).toBeInTheDocument();
+    expect(within(approachSection).queryByText(/Decimal-safe money math/)).toBeNull();
+    expect(within(approachSection).queryByText(/GitHub Actions checks/)).toBeNull();
 
-    // Selected Work: strictly 3 GitHub-style project cards
+    // Selected Work: strictly 3 project cards with Source in action row
     const workSection = document.getElementById("work")!;
     const workArticles = within(workSection).getAllByRole("article");
     expect(workArticles).toHaveLength(3);
-    expect(within(workSection).getByText("Perps (PackBag)")).toBeInTheDocument();
+    expect(within(workSection).getByText("PackBag")).toBeInTheDocument();
     expect(within(workSection).getByText("Atrio")).toBeInTheDocument();
     expect(within(workSection).getByText("Virtual2Reality")).toBeInTheDocument();
+    expect(within(workSection).queryByText("SumedhGaikwad03/Perps")).toBeNull();
+    expect(within(workSection).getAllByText("Source")).toHaveLength(3);
+    expect(within(workSection).getByText("VAPID Web Push")).toBeInTheDocument();
+
+    // Experience preserves original job locations in Pune & Virtual Reality story
+    const experienceSection = document.getElementById("experience")!;
+    expect(within(experienceSection).getByText(/Virtual Reality, Pune/)).toBeInTheDocument();
+    expect(
+      within(experienceSection).getByText(/one of Pune's top real estate brokerages/)
+    ).toBeInTheDocument();
+    expect(within(experienceSection).getByText(/Actima Software, Pune/)).toBeInTheDocument();
+
+    // Contact location copy
+    const contactSection = document.getElementById("contact")!;
+    expect(
+      within(contactSection).getByText("Open to work · From Pune, currently in Noida · Remote friendly")
+    ).toBeInTheDocument();
 
     // External links enforce rel="noopener noreferrer"
     const externalLinks = Array.from(document.querySelectorAll('a[target="_blank"]'));
@@ -71,30 +113,33 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     }
 
-    // Academics matches resume.pdf
+    // Academics matches resume.pdf and keeps Research in Quick Facts only
     const academicsSection = document.getElementById("academics")!;
     expect(within(academicsSection).getByText(/8\.83/)).toBeInTheDocument();
     expect(within(academicsSection).getByText(/9\.47/)).toBeInTheDocument();
-    expect(within(academicsSection).getByText(/Published in IJIRT \(April 2026\)/)).toBeInTheDocument();
+    expect(academicsSection.textContent).not.toContain("D-DQN traffic signal optimization");
   });
 
-  it("toggles smoothly from default terminal dark mode to light mode and back via BottomDock", () => {
+  it("toggles cleanly from default dark mode to light mode and back via always-visible BottomDock", () => {
     renderRoute("/");
 
-    const toLightBtn = screen.getByRole("button", { name: "Switch to light mode" });
+    const dockNav = screen.getByRole("navigation", { name: "Quick dock" });
+    expect(dockNav).toBeVisible();
+
+    const toLightBtn = within(dockNav).getByRole("button", { name: "Switch to light mode" });
     expect(toLightBtn).toHaveAttribute("aria-pressed", "true");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
 
     fireEvent.click(toLightBtn);
     expect(document.documentElement.classList.contains("light")).toBe(true);
-    expect(window.localStorage.getItem("sumedh-portfolio-theme-v2")).toBe("light");
+    expect(window.localStorage.getItem("sumedh-portfolio-theme-v3")).toBe("light");
 
-    const toDarkBtn = screen.getByRole("button", { name: "Switch to dark mode" });
+    const toDarkBtn = within(dockNav).getByRole("button", { name: "Switch to dark mode" });
     expect(toDarkBtn).toHaveAttribute("aria-pressed", "false");
 
     fireEvent.click(toDarkBtn);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(window.localStorage.getItem("sumedh-portfolio-theme-v2")).toBe("dark");
+    expect(window.localStorage.getItem("sumedh-portfolio-theme-v3")).toBe("dark");
   });
 
   it("supports Copy email with visible confirmation and aria-live announcement", async () => {
@@ -105,7 +150,7 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
     });
 
     renderRoute("/");
-    const copyButton = screen.getByRole("button", { name: "Copy email" });
+    const copyButton = screen.getByRole("button", { name: `Copy ${siteProfile.email}` });
     fireEvent.click(copyButton);
 
     expect(writeText).toHaveBeenCalledWith(siteProfile.email);
@@ -159,9 +204,8 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
     expect(experienceData).toHaveLength(2);
     expect(educationInfo.cgpa).toBe("8.83");
     expect(educationInfo.sgpa).toBe("9.47");
-    expect(researchNote.paperUrl).toContain("199867");
     expect(stackGroups.map((g) => g.category)).toEqual([
-      "Languages/UI",
+      "Frontend",
       "Backend",
       "Data",
       "Infra",
@@ -205,9 +249,10 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
     expect(css).toContain("--font-signature: \"Alex Brush\"");
     expect(css).toContain("--font-serif: \"Newsreader\"");
     expect(css).toContain("--font-sans: \"Geist Sans\"");
-    expect(css).toContain("--font-sketch: \"Virgil\"");
     expect(css).toContain("--font-mono: \"JetBrains Mono\"");
-    expect(css).toContain("--color-accent: #34D399");
+    expect(css).toContain("bw-gradient-text");
     expect(css).toContain("glass-dock");
+    expect(css).toContain("hero-ambient-glow");
+    expect(css).toContain("spotlight-border-glow");
   });
 });

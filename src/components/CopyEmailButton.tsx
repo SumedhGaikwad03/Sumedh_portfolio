@@ -59,15 +59,20 @@ export default function CopyEmailButton({
 
   const buttonClass =
     variant === "inline"
-      ? "calm-link inline-flex items-center gap-1.5 font-mono text-[14px] font-medium text-accent cursor-pointer bg-transparent p-0"
-      : "interactive-control inline-flex items-center gap-2 rounded-[8px] border border-border bg-surface px-4 py-2.5 text-[14px] font-medium text-text hover:border-border-hover hover:bg-surface-2 cursor-pointer";
+      ? "calm-link inline-flex min-h-[36px] items-center gap-1.5 text-[14px] font-medium text-accent cursor-pointer bg-transparent p-0"
+      : "interactive-control inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-border bg-surface px-4 py-2 text-[14px] font-medium text-text hover:border-border-hover hover:bg-surface-2 cursor-pointer";
 
   return (
     <span className="inline-flex items-center gap-2">
-      <button type="button" onClick={handleCopy} className={buttonClass}>
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label={`Copy ${email}`}
+        className={buttonClass}
+      >
         {copied ? (
           <>
-            <CheckIcon className="w-4 h-4 text-ok copy-check-pop" />
+            <CheckIcon className="w-4 h-4 text-accent copy-check-pop" />
             <span>Copied</span>
           </>
         ) : (

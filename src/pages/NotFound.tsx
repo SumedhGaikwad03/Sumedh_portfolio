@@ -9,7 +9,7 @@ export default function NotFound() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-[820px] px-5 pt-24 pb-32 md:px-8 space-y-5">
+    <div className="mx-auto max-w-[1140px] px-5 pt-24 pb-32 sm:px-8 space-y-5">
       <p className="font-mono text-[13px] text-faint">404</p>
       <h1 className="font-serif text-[36px] md:text-[42px] font-normal tracking-[-0.02em] text-text">
         Page not found

@@ -9,13 +9,13 @@ import ProjectPage from "./pages/ProjectPage";
 
 export function AppRoutes() {
   return (
-    <div className="min-h-screen flex flex-col bg-bg text-text">
+    <div className="relative min-h-screen flex flex-col bg-bg text-text overflow-x-clip">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
       <ScrollManager />
       <Navbar />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="relative z-10 flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/projects/:slug" element={<ProjectPage />} />

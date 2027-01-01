@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark";
 
-const STORAGE_KEY = "sumedh-portfolio-theme-v2";
+const STORAGE_KEY = "sumedh-portfolio-theme-v3";
 
 export function readStoredTheme(): ThemeMode {
   if (typeof window === "undefined") return "dark";
@@ -22,7 +22,7 @@ export function applyTheme(mode: ThemeMode) {
   root.classList.toggle("light", mode === "light");
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute("content", mode === "dark" ? "#090B0A" : "#F8FAF8");
+    themeMeta.setAttribute("content", mode === "dark" ? "#070708" : "#F6F6F8");
   }
 }
 
@@ -31,15 +31,18 @@ export function useTheme() {
 
   useEffect(() => {
     applyTheme(theme);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage access errors
-    }
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // Ignore storage access errors
+      }
+      return next;
+    });
   };
 
   return { theme, toggleTheme };

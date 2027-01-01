@@ -5,7 +5,7 @@ export interface StackGroup {
 
 export const stackGroups: StackGroup[] = [
   {
-    category: "Languages/UI",
+    category: "Frontend",
     items: ["TypeScript", "React"],
   },
   {

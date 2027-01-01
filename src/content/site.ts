@@ -3,6 +3,7 @@ export interface SiteProfile {
   title: string;
   location: string;
   status: string;
+  contactStatusLine: string;
   bio: string;
   email: string;
   github: string;
@@ -11,30 +12,20 @@ export interface SiteProfile {
   resumeUrl: string;
 }
 
-export interface LoopStep {
-  num: string;
-  label: string;
-}
-
 export interface CurrentlyBuildingData {
   name: string;
   badge: string;
-  description: string;
-  steps: LoopStep[];
-  loopBackLabel: string;
-}
-
-export interface EngineeringPrinciple {
-  title: string;
-  detail: string;
+  headlineLine: string;
+  subline: string;
 }
 
 export const siteProfile: SiteProfile = {
   name: "Sumedh Gaikwad",
-  title: "Applied AI Engineer | Full-Stack Developer",
-  location: "Pune, India",
-  status: "OPEN_TO_WORK",
-  bio: "I'm Sumedh, an applied AI and full-stack engineer in Pune. Every schema, queue, and boundary exists for a reason — from Perps on AWS EC2 to self-verifying AI loops.",
+  title: "Applied AI Engineer | Full-Stack & Backend Developer",
+  location: "From Pune · currently in Noida",
+  status: "Open to work",
+  contactStatusLine: "Open to work · From Pune, currently in Noida · Remote friendly",
+  bio: "I'm Sumedh, a computer engineering graduate with honours in AI and ML, from Pune and currently in Noida. I'm curious about all things tech, and I love turning that curiosity into a little magic — things that are live, useful, and fun to try.",
   email: "sumedhgaikwad.dev@gmail.com",
   github: "https://github.com/SumedhGaikwad03",
   linkedin: "https://www.linkedin.com/in/sumedh-gaikwad-8b95292a6/",
@@ -42,41 +33,12 @@ export const siteProfile: SiteProfile = {
   resumeUrl: "/resume.pdf",
 };
 
-export const engineeringPrinciples: EngineeringPrinciple[] = [
-  {
-    title: "Correctness > Cleverness",
-    detail: "Exact precision and tested state transitions first — zero silent drift.",
-  },
-  {
-    title: "Evidence > Claims",
-    detail: "Real build verification and deterministic invariants over vanity metrics.",
-  },
-  {
-    title: "Explicit State > Hidden Magic",
-    detail: "Typed contracts, connection counts, and predictable queue boundaries.",
-  },
-  {
-    title: "Boring Infra > Fragile Abstractions",
-    detail: "PostgreSQL, Redis, Docker, and Linux VMs over unnecessary complexity.",
-  },
-];
-
-export const summaryText =
-  "Obsessed with correctness, architecture, and the details users actually notice — turning constraints into fast TypeScript backends and verified AI loops.";
-
 export const currentlyBuilding: CurrentlyBuildingData = {
-  name: "AI App Builder (Lovable-Scale Replica)",
-  badge: "IN_PROGRESS",
-  description:
-    "An AI app builder engineered to verify generated code inside real build and runtime loops, applying the AWS and Docker workflows proven on Perps.",
-  steps: [
-    { num: "01", label: "PROMPT" },
-    { num: "02", label: "GENERATE" },
-    { num: "03", label: "BUILD & VERIFY" },
-    { num: "04", label: "SELF-HEAL" },
-  ],
-  loopBackLabel: "04 -> 03 retries until build and runtime checks pass",
+  name: "AI App Builder with self-verifying code generation",
+  badge: "In progress",
+  headlineLine: "Prompt it. Generate it. Break it. Fix it. Ship it.",
+  subline: "Every build is checked. Failures go back into the loop until it passes.",
 };
 
 export const currentFocusText =
-  "First-principles Applied AI engineering, verification loops, and reliable cloud deployments.";
+  "Currently building self-verifying AI workflows and scalable TypeScript systems.";

@@ -54,12 +54,12 @@ export interface ProjectItem {
 export const projectsData: ProjectItem[] = [
   {
     slug: "perps",
-    name: "Perps (PackBag)",
+    name: "PackBag",
     repoSlug: "SumedhGaikwad03/Perps",
     imageUrl: "/previews/perps.png",
     oneLiner:
-      "Perpetual futures exchange with an in-memory matching engine backed by Redis and PostgreSQL.",
-    tags: ["Bun", "Express 5", "Redis Streams", "PostgreSQL", "AWS EC2"],
+      "A perpetual futures exchange with an in-memory order book, liquidations, auto-deleveraging, funding and crash recovery.",
+    tags: ["Bun", "TypeScript", "Express 5", "Redis Streams", "PostgreSQL", "React 19", "AWS EC2"],
     liveUrl: "https://packbag.sumedhgaikwad.com",
     githubUrl: "https://github.com/SumedhGaikwad03/Perps",
     stack: [
@@ -72,6 +72,7 @@ export const projectsData: ProjectItem[] = [
     problem:
       "Matching futures orders, checking initial margin, and pushing live orderbook updates happen too quickly to wait on database commits — yet every fill, order update, and balance change still needs to be stored reliably.",
     points: [
+      "Zero-signup one-click demo spins up an isolated demo account funded with $25,000 test margin so visitors can trade live immediately.",
       "A single-threaded in-memory matching engine reads commands cleanly from the Redis 'engine' stream so fills always happen in a predictable order.",
       "The risk manager validates leverage and margin in memory, runs a 1-second liquidation sweeper, and settles hourly funding rates.",
       "A consumer-group persistence worker (apps/db-events) batches engine events from Redis and writes atomic transactions to PostgreSQL.",
@@ -225,8 +226,8 @@ export const projectsData: ProjectItem[] = [
     repoSlug: "SumedhGaikwad03/ATRIO",
     imageUrl: "/previews/atrio.jpg",
     oneLiner:
-      "Real-time collaborative notes and tasks with multi-tab presence and edit locks.",
-    tags: ["TypeScript", "Express 5", "Socket.io", "MongoDB", "React 18"],
+      "Shared rooms for notes and tasks, with live presence across tabs, edit locks and optimistic updates that roll back only the failed item.",
+    tags: ["TypeScript", "React 18", "Express 5", "Socket.io", "MongoDB", "Zod"],
     liveUrl: "https://atrio.sumedhgaikwad.com",
     githubUrl: "https://github.com/SumedhGaikwad03/ATRIO",
     hostingSummary: "Frontend on Vercel; backend on Render.",
@@ -241,6 +242,7 @@ export const projectsData: ProjectItem[] = [
     problem:
       "Simple note apps are usually single-player or poll slowly, while naive WebSocket tracking flickers a teammate offline the moment they close or refresh just one browser tab.",
     points: [
+      "One-click demo (/demo) provisions an instant seeded workspace with notes, tasks, and a live simulated teammate (or 2nd browser tab sync) with zero signup.",
       "Migrated the entire codebase from JavaScript to strict TypeScript across the React 18 frontend, Express 5 API, and shared Socket contracts.",
       "Connection-counted presence map (Map<roomId, Map<userId, socketCount>>) keeps users online across multiple open tabs until their last tab closes.",
       "Live note edit locks ('Editing...') notify teammates in the room and clean up automatically if someone disconnects.",
@@ -333,27 +335,28 @@ export const projectsData: ProjectItem[] = [
     repoSlug: "SumedhGaikwad03/virtual-reality",
     imageUrl: "/previews/virtual2reality.jpg",
     oneLiner:
-      "Property discovery site and daily internal admin CRM built for a real estate firm.",
-    tags: ["React 19", "Express 5", "PostgreSQL 17", "Prisma 7"],
+      "Live property platform (virtual2reality.in) and internal CRM built for Virtual Reality — with VAPID Web Push lead alerts, server-rendered SEO routes, Tara property finder, and Cloudinary media.",
+    tags: ["React 19", "Express 5", "PostgreSQL 17", "Prisma 7", "VAPID Web Push", "SEO SSR"],
     liveUrl: "https://www.virtual2reality.in/",
     githubUrl: "https://github.com/SumedhGaikwad03/virtual-reality",
-    hostingSummary: "Frontend on Vercel; Express backend on Render.",
+    hostingSummary: "PWA frontend on Vercel; Express backend on Render.",
     stack: [
       "React 19",
       "Express 5",
       "PostgreSQL 17",
       "Prisma 7",
+      "Web Push (VAPID)",
       "Cloudinary",
-      "Web Push",
+      "PWA Service Worker",
     ],
     problem:
-      "A Pune real estate firm outgrew a simple static landing page and Google Sheets lead tracker — they needed an internal CRM for projects, developers, rentals, and enquiries alongside public pages search engines could index cleanly.",
+      "Virtual Reality (a Pune real estate firm) outgrew a static landing page and Google Sheets lead tracker — they needed an internal CRM for projects, rentals, scheduled visits, and leads alongside crawler-indexable public listings.",
     points: [
-      "Public residential discovery site paired with an internal admin CRM used daily for developers, projects, unit configurations, rentals, media, and leads.",
-      "Includes Tara, a database-grounded property advisor that answers buyer questions strictly from live published listings.",
-      "Uses 64-bit BigInt paise integers so Crore and Lakh price calculations stay exact without floating-point rounding bugs.",
-      "Pre-flight DNS lookup and private/loopback IP checks guard the listing importer against SSRF.",
-      "Server-rendered SEO pages, JSON-LD metadata, and sitemap.xml are built by Express on Render and served through Vercel rewrites.",
+      "Full internal admin CRM for Virtual Reality managing developers, projects, unit configurations, rentals, scheduled visits, lead ownership, and dashboard insights under bcrypt + HS256 JWT auth, Helmet, and rate limiting.",
+      "Real-time CRM notifications using VAPID Web Push (web-push + PWA sw.js) alert subscribed admin devices on new property leads or rental enquiries, pruning expired 404/410 endpoints automatically.",
+      "Server-rendered SEO pages (/projects-in-pune, /location/*, developer and project routes), Schema.org JSON-LD, sitemap.xml, and robots.txt built by Express on Render, served through Vercel rewrites with s-maxage / stale-while-revalidate headers and live Vite asset hash extraction.",
+      "Includes Tara, a database-grounded property advisor that answers buyer questions strictly from published catalog inventory.",
+      "Uses 64-bit BigInt paise integers so Crore and Lakh price calculations stay exact, plus DNS pre-flight private/loopback IP checks guarding the listing importer against SSRF.",
     ],
     diagram: {
       id: "v2r-arch",
@@ -364,16 +367,16 @@ export const projectsData: ProjectItem[] = [
           label: "Browser",
           role: "Buyers & CRM users",
           description:
-            "Home buyers browsing listings and chatting with Tara, plus staff managing projects and leads in the CRM.",
+            "Home buyers browsing listings and chatting with Tara, plus staff managing projects, rentals, visits, and leads in the CRM.",
           x: 13,
           y: 30,
         },
         {
           id: "vercel",
           label: "Vercel (SPA and rewrites)",
-          role: "SPA + route proxy",
+          role: "PWA + route proxy",
           description:
-            "Serves the React 19 app and rewrites /api/*, /sitemap.xml, and SEO routes to Express on Render via vercel.json.",
+            "Serves the React 19 PWA app and rewrites /api/*, /sitemap.xml, /robots.txt, and SEO routes to Express on Render via vercel.json.",
           x: 38,
           y: 30,
         },
@@ -382,7 +385,7 @@ export const projectsData: ProjectItem[] = [
           label: "Express on Render",
           role: "API & SEO HTML",
           description:
-            "Express 5 TypeScript backend handling public search, Admin CRM CRUD, SSRF-checked imports, and server-rendered SEO pages.",
+            "Express 5 TypeScript backend handling public search, JWT/Helmet/rate-limited CRM workflows, SSRF-checked imports, and SEO HTML.",
           x: 63,
           y: 30,
         },
@@ -391,16 +394,16 @@ export const projectsData: ProjectItem[] = [
           label: "Prisma 7",
           role: "@prisma/adapter-pg",
           description:
-            "Typed repository layer enforcing publication guards and BigInt paise pricing conversions.",
+            "Typed repository layer enforcing publication guards, rental/visit ownership rules, and BigInt paise pricing conversions.",
           x: 87,
           y: 30,
         },
         {
           id: "webpush",
           label: "Web Push",
-          role: "VAPID lead alerts",
+          role: "VAPID + sw.js alerts",
           description:
-            "Sends instant browser push notifications to team admins when new property or rental leads come in.",
+            "Delivers real-time browser push notifications via VAPID keys to CRM admins on new buyer or rental leads and auto-cleans gone 404/410 subscriptions.",
           x: 38,
           y: 78,
         },
@@ -418,7 +421,7 @@ export const projectsData: ProjectItem[] = [
           label: "PostgreSQL 17",
           role: "Relational store",
           description:
-            "Stores developers, projects, unit configurations, rentals, enquiries, media, admins, and push subscriptions.",
+            "Stores developers, projects, unit configurations, rentals, visits, leads, media, admins, and VAPID push subscriptions.",
           x: 87,
           y: 78,
         },
@@ -434,18 +437,25 @@ export const projectsData: ProjectItem[] = [
       flows: [
         "Browser -> Vercel (SPA and rewrites) -> Express on Render (API and server-rendered SEO pages) -> Prisma -> PostgreSQL",
         "Express on Render -> Cloudinary (memory-buffered media uploads)",
-        "Express on Render -> Web Push (real-time CRM lead notifications)",
+        "Express on Render -> Web Push (VAPID CRM lead and rental notifications)",
       ],
       textEquivalent:
-        "Requests hit Vercel, which serves the React 19 SPA and proxies API and SEO routes through vercel.json rewrites to Express on Render. Express serves SEO HTML and handles CRM and buyer workflows through Prisma and PostgreSQL 17, while streaming media to Cloudinary and sending Web Push lead alerts.",
+        "Requests hit Vercel, which serves the React 19 PWA and proxies API and SEO routes through vercel.json rewrites to Express on Render. Express renders SEO HTML with live bundle hashes and handles CRM, rental, visit, and buyer workflows through Prisma and PostgreSQL 17, while streaming media to Cloudinary and dispatching VAPID Web Push alerts.",
     },
     decisions: [
       {
-        title: "Server-rendered SEO via Vercel rewrites to Express",
+        title: "Server-rendered SEO via Vercel rewrites & live asset resolution",
         detail:
-          "Crawler routes rewrite via vercel.json to Express on Render, rendering metadata and Schema.org HTML straight from PostgreSQL.",
+          "Crawler routes rewrite via vercel.json to Express on Render with s-maxage and stale-while-revalidate caching, rendering Schema.org metadata HTML and extracting active hashed Vite JS/CSS bundles.",
         tradeoff:
           "SEO HTML relies on the Render backend warm path instead of running inside Vercel Edge functions.",
+      },
+      {
+        title: "Best-effort VAPID Web Push for CRM leads",
+        detail:
+          "Lead and rental submissions dispatch async VAPID Web Push payloads to subscribed CRM admin devices via PWA sw.js, pruning expired 404/410 subscriptions automatically.",
+        tradeoff:
+          "Push delivery runs isolated from the lead transaction so browser push errors never block enquiries.",
       },
       {
         title: "DNS pre-flight SSRF checks on listing imports",

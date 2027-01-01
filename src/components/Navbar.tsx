@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { siteProfile } from "../content";
-import { ArrowLeftIcon, ArrowUpRightIcon, CloseIcon, MenuIcon } from "./Icons";
+import { ArrowLeftIcon } from "./Icons";
 
 const NAV_LINKS = [
   { id: "work", href: "/#work", label: "Work" },
+  { id: "building", href: "/#building", label: "Building" },
+  { id: "approach", href: "/#approach", label: "How I Work" },
   { id: "experience", href: "/#experience", label: "Experience" },
-  { id: "stack", href: "/#stack", label: "Skills" },
+  { id: "skills", href: "/#skills", label: "Skills" },
   { id: "academics", href: "/#academics", label: "Academics" },
   { id: "contact", href: "/#contact", label: "Contact" },
 ];
@@ -14,69 +16,108 @@ const NAV_LINKS = [
 export default function Navbar() {
   const { pathname } = useLocation();
   const isHome = pathname === "/";
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
-    if (!isHome || typeof IntersectionObserver === "undefined") {
+    if (!isHome) {
       setActiveId("");
       return;
     }
 
-    const elements = NAV_LINKS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
-    if (elements.length === 0) return;
+    let rafId: number | null = null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
+    const computeActive = () => {
+      rafId = null;
+      const heroEl = document.getElementById("hero");
+      const vh = window.innerHeight || 800;
+
+      if (heroEl) {
+        const heroRect = heroEl.getBoundingClientRect();
+        if (heroRect.bottom > vh * 0.45 && window.scrollY < heroEl.offsetHeight * 0.58) {
+          setActiveId("");
+          return;
         }
-      },
-      { rootMargin: "-20% 0px -60% 0px" }
-    );
+      }
 
-    for (const el of elements) observer.observe(el);
-    return () => observer.disconnect();
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        setActiveId("contact");
+        return;
+      }
+
+      const probeY = Math.min(220, vh * 0.34);
+      let current = "";
+
+      for (const item of NAV_LINKS) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > 96) {
+          current = item.id;
+        }
+      }
+
+      setActiveId(current);
+    };
+
+    const schedule = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(computeActive);
+      }
+    };
+
+    computeActive();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, [isHome]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 glass-bar">
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-16 max-w-[820px] items-center justify-between gap-4 px-5 md:px-8"
+        className="mx-auto flex min-h-16 max-w-[1140px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-2.5 sm:px-8"
       >
-        {/* Cursive signature badge at top-left */}
+        {/* Cursive script logo stays in the header only */}
         <Link
           to="/"
-          onClick={() => setMenuOpen(false)}
-          className="group relative min-w-0 py-1 text-accent hover:opacity-90 interactive-control"
+          className="group relative min-w-0 py-1 text-text hover:opacity-85 interactive-control shrink-0"
         >
           <span className="signature-wordmark block truncate text-[28px] leading-none font-normal">
             {siteProfile.name}
           </span>
           <span
             aria-hidden="true"
-            className="block h-[1.5px] w-full bg-accent/60 group-hover:bg-accent transition-colors"
+            className="block h-[1.5px] w-full bg-border-hover group-hover:bg-text transition-colors"
           />
         </Link>
 
+        {/* Proper full header navigation (visible across viewports, no dropdown) */}
         {isHome ? (
-          <ul className="hidden md:flex items-center gap-6">
+          <ul className="order-2 md:ml-auto flex w-full md:w-auto flex-wrap items-center md:justify-end gap-x-4 sm:gap-x-5 gap-y-1 border-t border-border/60 pt-2 md:border-t-0 md:pt-0">
             {NAV_LINKS.map((item) => {
               const isActive = activeId === item.id;
               return (
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className={`py-1 text-[14.5px] font-medium interactive-control ${
-                      isActive ? "text-accent" : "text-text/90 hover:text-accent"
+                    className={`relative inline-block py-1 text-[14px] font-medium interactive-control ${
+                      isActive ? "text-text" : "text-faint hover:text-text"
                     }`}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    <span
+                      aria-hidden="true"
+                      style={{ transform: `scaleX(${isActive ? 1 : 0})` }}
+                      className="absolute left-0 right-0 bottom-0 h-[1.5px] origin-left bg-text transition-transform duration-150"
+                    />
                   </a>
                 </li>
               );
@@ -85,71 +126,13 @@ export default function Navbar() {
         ) : (
           <Link
             to="/#work"
-            className="group hidden md:inline-flex items-center gap-1.5 font-mono text-[13px] text-muted hover:text-accent interactive-control"
+            className="group order-2 md:ml-auto inline-flex items-center gap-1.5 text-[14px] font-medium text-muted hover:text-text interactive-control"
           >
             <ArrowLeftIcon className="w-3.5 h-3.5" />
             <span>All work</span>
           </Link>
         )}
-
-        <div className="flex items-center gap-3 shrink-0">
-          <a
-            href={siteProfile.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group hidden sm:inline-flex items-center gap-1.5 rounded-[7px] border border-border bg-surface/80 px-3 py-1.5 font-mono text-[12.5px] font-medium text-text hover:border-border-hover hover:bg-surface-2 interactive-control"
-          >
-            <span>Resume</span>
-            <ArrowUpRightIcon className="w-3.5 h-3.5 text-accent arrow-shift" />
-          </a>
-
-          <button
-            type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-[7px] border border-border bg-surface text-muted hover:border-border-hover hover:text-text interactive-control"
-          >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
-        </div>
       </nav>
-
-      {menuOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="md:hidden border-t border-border bg-surface px-5 py-4"
-        >
-          <ul className="flex flex-col gap-3">
-            {NAV_LINKS.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={`block py-1 text-[15.5px] font-medium ${
-                    activeId === item.id ? "text-accent" : "text-muted hover:text-accent"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-            <li className="pt-2 border-t border-border">
-              <a
-                href={siteProfile.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center gap-1.5 font-mono text-[13.5px] font-medium text-accent"
-              >
-                <span>Resume</span>
-                <ArrowUpRightIcon className="w-3.5 h-3.5" />
-              </a>
-            </li>
-          </ul>
-        </div>
-      )}
     </header>
   );
 }

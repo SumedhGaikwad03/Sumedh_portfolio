@@ -1,146 +1,130 @@
-import { useEffect, useState } from "react";
-import type { LoopStep } from "../content";
+import { useEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "../hooks/useScrollProgress";
 
 interface LoopFlowProps {
-  steps: LoopStep[];
-  loopBackLabel: string;
+  subline: string;
+  onShipLit?: (rect: DOMRect) => void;
 }
 
-export default function LoopFlow({ steps, loopBackLabel }: LoopFlowProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+export default function LoopFlow({ subline, onShipLit }: LoopFlowProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const shipWordRef = useRef<HTMLSpanElement>(null);
+  const onShipLitRef = useRef(onShipLit);
+  onShipLitRef.current = onShipLit;
+
+  const reduced = prefersReducedMotion();
+  const [stage, setStage] = useState<number>(() =>
+    reduced || typeof IntersectionObserver === "undefined" ? 5 : 0
+  );
 
   useEffect(() => {
-    if (isPaused || steps.length === 0) return;
-    if (
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      setStage(5);
       return;
     }
 
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % steps.length);
-    }, 1600);
+    const node = containerRef.current;
+    if (!node) return;
 
-    return () => window.clearInterval(timer);
-  }, [isPaused, steps.length]);
+    const timeouts: number[] = [];
+    let hasTriggered = false;
 
-  const isLoopReturnPhase = activeIndex >= 2;
+    const startSequence = () => {
+      if (hasTriggered) return;
+      hasTriggered = true;
+      setStage(1);
+      timeouts.push(window.setTimeout(() => setStage(2), 500));
+      timeouts.push(window.setTimeout(() => setStage(3), 1000));
+      timeouts.push(window.setTimeout(() => setStage(4), 1500));
+      timeouts.push(
+        window.setTimeout(() => {
+          setStage(5);
+          if (shipWordRef.current && onShipLitRef.current) {
+            onShipLitRef.current(shipWordRef.current.getBoundingClientRect());
+          }
+        }, 2000)
+      );
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          startSequence();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+      timeouts.forEach((id) => window.clearTimeout(id));
+    };
+  }, [reduced]);
+
+  const transitionClass = reduced
+    ? ""
+    : "transition-[opacity,color] duration-500 ease-out";
 
   return (
-    <div
-      className="space-y-2.5"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocusCapture={() => setIsPaused(true)}
-      onBlurCapture={() => setIsPaused(false)}
-    >
-      <ol
-        aria-label="Loop engineering stages"
-        className="grid grid-cols-1 gap-2.5 md:grid-cols-4 md:gap-3"
+    <div ref={containerRef} className="py-4 md:py-6 text-center space-y-3">
+      <p
+        aria-label="Prompt it. Generate it. Break it. Fix it. Ship it."
+        className="font-serif text-[26px] sm:text-[32px] md:text-[36px] font-normal leading-[1.3] tracking-[-0.02em] flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1 px-2"
       >
-        {steps.map((step, index) => {
-          const isActive = index === activeIndex;
-          return (
-            <li key={step.num} className="min-w-0 flex flex-col md:flex-row md:items-stretch">
-              <div
-                onMouseEnter={() => setActiveIndex(index)}
-                className={`w-full min-w-0 rounded-[8px] border px-3.5 py-3 flex items-center gap-3 md:block interactive-control ${
-                  isActive
-                    ? "border-accent bg-surface"
-                    : "border-border bg-surface-2/75"
-                }`}
-              >
-                <span
-                  className={`font-mono text-[13px] font-medium shrink-0 md:block ${
-                    isActive ? "text-ok" : "text-accent"
-                  }`}
-                >
-                  {step.num}
-                </span>
-                <span className="font-mono text-[14px] font-medium text-text truncate md:mt-0.5 md:block">
-                  {step.label}
-                </span>
-              </div>
+        <span
+          className={`${transitionClass} ${
+            stage >= 1 ? "text-text opacity-100" : "text-muted opacity-25"
+          }`}
+        >
+          Prompt it.
+        </span>
 
-              {index < steps.length - 1 && (
-                <>
-                  <div className="flex justify-center py-0.5 md:hidden" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      className={`w-3.5 h-3.5 interactive-control ${
-                        index === activeIndex ? "text-accent" : "text-faint"
-                      }`}
-                    >
-                      <path d="M8 2v11" />
-                      <path d="M4.5 9.5L8 13l3.5-3.5" />
-                    </svg>
-                  </div>
-                  <svg
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    aria-hidden="true"
-                    className={`hidden md:block w-3.5 h-3.5 shrink-0 self-center -mr-2.5 ml-1 interactive-control ${
-                      index === activeIndex ? "text-accent" : "text-faint"
-                    }`}
-                  >
-                    <path d="M2 8h11" />
-                    <path d="M9.5 4.5L13 8l-3.5 3.5" />
-                  </svg>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+        <span
+          className={`${transitionClass} ${
+            stage >= 2 ? "text-text opacity-100" : "text-muted opacity-25"
+          }`}
+        >
+          Generate it.
+        </span>
 
-      {/* Return loop from 04 SELF-HEAL back to 03 BUILD & VERIFY */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-1">
-        <div className="md:col-start-3 md:col-span-2 flex flex-col items-start md:items-center gap-1.5 rounded-[8px] border border-border bg-surface-2 px-3 py-2 md:border-0 md:bg-transparent md:p-0">
-          <svg
-            viewBox="0 0 280 34"
-            fill="none"
-            aria-hidden="true"
-            className="hidden md:block w-full max-w-[300px] h-8 text-accent"
-          >
-            <path
-              d="M210 2 V18 C210 23 206 26 200 26 H80 C74 26 70 23 70 18 V6"
-              stroke="currentColor"
-              strokeWidth={isLoopReturnPhase ? "1.75" : "1.5"}
-              strokeDasharray="4 3"
-              className="dash-flow"
-            />
-            <path
-              d="M65 11 L70 5 L75 11"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <div className="flex items-center gap-2 font-mono text-[13px] text-faint">
-            <svg
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden="true"
-              className="md:hidden w-3.5 h-3.5 shrink-0 text-accent"
-            >
-              <path d="M12 11V7a3 3 0 00-3-3H4" />
-              <path d="M6.5 1.5L4 4l2.5 2.5" />
-            </svg>
-            <span className="min-w-0">{loopBackLabel}</span>
-          </div>
-        </div>
-      </div>
+        <span
+          style={stage === 3 ? { color: "var(--loop-break-color)" } : undefined}
+          className={`${transitionClass} ${
+            stage < 3
+              ? "text-muted opacity-25"
+              : stage === 3
+                ? "opacity-100"
+                : "text-faint opacity-75"
+          }`}
+        >
+          Break it.
+        </span>
+
+        <span
+          style={stage >= 4 ? { color: "var(--loop-fix-color)" } : undefined}
+          className={`${transitionClass} ${
+            stage >= 4 ? "opacity-100" : "text-muted opacity-25"
+          }`}
+        >
+          Fix it.
+        </span>
+
+        <span
+          ref={shipWordRef}
+          className={`${transitionClass} ${
+            stage >= 5 ? "text-text opacity-100" : "text-muted opacity-25"
+          }`}
+        >
+          Ship it.
+        </span>
+      </p>
+
+      <p className="mx-auto max-w-[54ch] text-[14px] font-sans text-muted leading-relaxed">
+        {subline}
+      </p>
     </div>
   );
 }

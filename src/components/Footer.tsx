@@ -2,18 +2,18 @@ import { siteProfile } from "../content";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border bg-bg">
-      <div className="mx-auto flex max-w-[820px] flex-col gap-4 px-5 pt-8 pb-28 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pb-32">
+    <footer className="relative z-10 border-t border-border bg-bg/90">
+      <div className="mx-auto flex max-w-[1140px] flex-col gap-4 px-5 pt-8 pb-28 sm:flex-row sm:items-center sm:justify-between sm:px-8 md:pb-32">
         <div className="flex flex-wrap items-baseline gap-3">
-          <span className="signature-wordmark text-[24px] leading-none text-accent">
+          <span className="font-serif text-[20px] font-normal text-text">
             {siteProfile.name}
           </span>
-          <span className="font-mono text-[12px] text-faint">
+          <span className="font-mono text-[14px] text-faint">
             © {new Date().getFullYear()}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 font-mono text-[12.5px] text-muted">
+        <div className="flex flex-wrap items-center gap-6 text-[14px] text-muted">
           <a
             href={siteProfile.github}
             target="_blank"

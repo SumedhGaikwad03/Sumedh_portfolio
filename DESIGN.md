@@ -1,23 +1,18 @@
 # Portfolio Design System
 
 ## 1. Visual Direction
-Open, unboxed single-column portfolio combining editorial typography (`Alex Brush` signature badge in top-left, `Newsreader` serif Hero headline, `Geist Sans` body and unnumbered headings, `JetBrains Mono` metadata/code chips, and `Virgil` for the interactive `Reason` / `Architect` / `Build` scroll section) with a sleek green-and-black matte terminal palette (`#090B0A` / `#101412` default dark, `#F8FAF8` / `#FFFFFF` optional light mode toggle), frosted glass Header/Dock (`glass-bar` / `glass-dock`), GitHub project cards with real build previews (`/previews/*.png|jpg` + `Source` badge), and icon-badged `Skills` pills.
+Monochrome black-and-white gradient system with frosted translucent glass surfaces (`glass-card`, `glass-bar`, `glass-dock`), solid background fallbacks, restrained top-fading halftone dot-matrix + subtle radial highlight (`bg-ambient-depth`), and a clean `max-width: 1140px` layout.
 
-## 2. Tokens
-| Token | Dark (Default) | Light (Toggle) | Use |
-|---|---|---|---|
-| bg | `#090B0A` | `#F8FAF8` | page canvas |
-| surface | `#101412` | `#FFFFFF` | cards, dock surface |
-| surface-2 | `#171D19` | `#EFF4F0` | hover, pills, diagram nodes |
-| border | `#212A24` | `#DCE5DE` | 1px card & divider borders |
-| border-hover | `#324237` | `#BDCBC0` | hover & focus borders |
-| text | `#F0F4F1` | `#111613` | primary headings |
-| muted | `#9EA8A1` | `#4A554E` | body prose (`16px–17.5px`) |
-| faint | `#78847C` | `#637068` | metadata, dates |
-| accent | `#34D399` | `#0D7A4E` | signature, italic hero accent, links, emerald active borders |
-| on-accent | `#06130D` | `#FFFFFF` | text on accent CTA |
-| ok | `#22C55E` | `#15803D` | status indicator signals |
+- **Fonts:** `Newsreader` serif for headings (`h1`–`h2`–project headings), `Geist Sans` for body and UI labels, `JetBrains Mono` strictly for tags and dates, and `Alex Brush` kept solely for the header signature badge.
+- **Themes:** Monochrome obsidian dark default (`#070708` / `#101012` / `#FAFAFA`) and crisp white light toggle (`#F6F6F8` / `#FFFFFF` / `#0A0A0C`), maintaining `>= 4.5:1` contrast and `>= 14px` text floor.
 
-## 3. Verification & Content Sources
-- Positioning, exclusions (`Finance One`, `Smart Traffic`, `STD | ENG`, `8.33`), and verified project links come from `PORTFOLIO_CONTEXT.md` and `public/resume.pdf` (`CGPA: 8.83`, `SGPA: 9.47`).
-- Engineering principles (`Correctness > Cleverness`, `Evidence > Claims`, `Explicit State > Hidden Magic`, `Boring Infra > Fragile Abstractions`) are synced from `https://github.com/SumedhGaikwad03/SumedhGaikwad03`.
+## 2. Home Sections & Dock
+1. **Hero:** Clean editorial opening (`I build from first principles and ship to production.`), `Currently building: AI App Builder` badge, buttons (`View work`, `Resume`), and inline email/socials row.
+2. **Selected Work:** Alternating full-width project showcase rows (`/previews/*`) with `Live`, `Case study`, and `Source` links in the text row.
+3. **Currently Building:** Self-verifying code generation loop (`Prompt -> Generate -> Build & Verify -> Self-Heal` with `04 -> 03` return loop).
+4. **How I Work:** Interactive 3-column desktop cards (`Reason`, `Architect`, `Build`).
+5. **Experience:** Virtual2Reality and Actima Software.
+6. **Skills:** Wrapped icon+label glass pills matching the compact chip layout.
+7. **Academics:** B.E. Computer Engineering (SPPU `2026`, CGPA `8.83`, SGPA `9.47`) + upGrad certification.
+8. **Contact:** `Hiring for applied AI or full-stack? Let's talk.`
+- **Header & BottomDock:** Visible section links directly in the top Header (no dropdown menu, no Hero Index box), plus an always-visible frosted glass `BottomDock` with `44px × 44px` touch targets, GPU hover lift, tooltips, active glow, and Light/Dark switcher.
