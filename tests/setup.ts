@@ -11,3 +11,17 @@ if (!window.requestAnimationFrame) {
 if (!window.cancelAnimationFrame) {
   window.cancelAnimationFrame = (id: number) => window.clearTimeout(id);
 }
+
+if (typeof globalThis.IntersectionObserver === "undefined") {
+  globalThis.IntersectionObserver = class IntersectionObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+    readonly root = null;
+    readonly rootMargin = "";
+    readonly thresholds = [];
+  };
+}

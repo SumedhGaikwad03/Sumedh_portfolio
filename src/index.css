@@ -4,24 +4,42 @@
   --font-sans: "Geist Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-signature: "Alex Brush", Georgia, cursive;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sketch: "Virgil", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-bg: #FFFFFF;
-  --color-surface: #F8FAFC;
-  --color-surface-2: #F1F5F9;
-  --color-border: #E2E8F0;
-  --color-border-hover: #CBD5E1;
-  --color-text: #0F172A;
-  --color-muted: #475569;
-  --color-faint: #5B6778;
-  --color-accent: #00538C;
-  --color-on-accent: #FFFFFF;
-  --color-ok: #16A34A;
+  /* Default: Sleek Green & Black Terminal Palette */
+  --color-bg: #090B0A;
+  --color-surface: #101412;
+  --color-surface-2: #171D19;
+  --color-border: #212A24;
+  --color-border-hover: #324237;
+  --color-text: #F0F4F1;
+  --color-muted: #9EA8A1;
+  --color-faint: #78847C;
+  --color-accent: #34D399;
+  --color-on-accent: #06130D;
+  --color-ok: #22C55E;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Optional Light Mode */
+html.light {
+  color-scheme: light;
+  --color-bg: #F8FAF8;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #EFF4F0;
+  --color-border: #DCE5DE;
+  --color-border-hover: #BDCBC0;
+  --color-text: #111613;
+  --color-muted: #4A554E;
+  --color-faint: #637068;
+  --color-accent: #0D7A4E;
+  --color-on-accent: #FFFFFF;
+  --color-ok: #15803D;
 }
 
 html {
@@ -34,14 +52,15 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.7;
+  font-size: 16.5px;
+  line-height: 1.72;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  transition: background-color 180ms var(--ease-calm), color 180ms var(--ease-calm);
 }
 
 ::selection {
-  background-color: rgba(0, 83, 140, 0.14);
+  background-color: rgba(52, 211, 153, 0.22);
   color: var(--color-text);
 }
 
@@ -61,7 +80,7 @@ body {
   border: 1px solid var(--color-border-hover);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   text-decoration: none;
   transition: top 160ms var(--ease-calm);
@@ -76,43 +95,66 @@ body {
   letter-spacing: 0.01em;
 }
 
-.editorial-link {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(0, 83, 140, 0.35);
-  transition:
-    color 160ms var(--ease-calm),
-    text-decoration-color 160ms var(--ease-calm);
+.font-sketch {
+  font-family: var(--font-sketch);
 }
 
-.editorial-link:hover {
-  text-decoration-color: var(--color-accent);
+.glass-bar {
+  background-color: color-mix(in srgb, var(--color-bg) 74%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.glass-dock {
+  background-color: color-mix(in srgb, var(--color-surface) 76%, transparent);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-text) 9%, transparent),
+    0 18px 42px -12px rgba(0, 0, 0, 0.5);
+}
+
+.terminal-code {
+  display: inline-block;
+  border-radius: 5px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-2);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--color-text);
+}
+
+.dot-matrix-top {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-accent) 16%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 0%, transparent 100%);
 }
 
 .interactive-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: 12px;
   transition:
     background-color 160ms var(--ease-calm),
     border-color 160ms var(--ease-calm),
-    transform 160ms var(--ease-calm),
-    box-shadow 160ms var(--ease-calm);
+    transform 160ms var(--ease-calm);
 }
 
 .interactive-card:hover {
   background-color: var(--color-surface-2);
   border-color: var(--color-border-hover);
   transform: translateY(-2px);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -16px rgba(15, 23, 42, 0.14);
 }
 
 .interactive-control {
   transition:
     background-color 160ms var(--ease-calm),
     border-color 160ms var(--ease-calm),
-    color 160ms var(--ease-calm);
+    color 160ms var(--ease-calm),
+    transform 160ms var(--ease-calm),
+    margin 160ms var(--ease-calm);
 }
 
 .arrow-shift {
@@ -123,6 +165,65 @@ body {
 a:hover .arrow-shift,
 button:hover .arrow-shift {
   transform: translateX(2px);
+}
+
+.calm-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-border-hover);
+  transition:
+    color 160ms var(--ease-calm),
+    text-decoration-color 160ms var(--ease-calm);
+}
+
+.calm-link:hover,
+.calm-link:focus-visible {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+}
+
+.dash-flow {
+  animation: dash-flow 1.4s linear infinite;
+}
+
+.panel-enter {
+  animation: panel-enter 160ms var(--ease-calm) both;
+}
+
+.copy-check-pop {
+  animation: check-pop 200ms var(--ease-calm) both;
+}
+
+@keyframes dash-flow {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  65% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -141,7 +242,6 @@ button:hover .arrow-shift {
 
   .interactive-card:hover {
     transform: none !important;
-    box-shadow: none !important;
   }
 
   .group:hover .arrow-shift,

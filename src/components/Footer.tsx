@@ -3,17 +3,17 @@ import { siteProfile } from "../content";
 export default function Footer() {
   return (
     <footer className="border-t border-border bg-bg">
-      <div className="mx-auto flex max-w-[820px] flex-col gap-4 px-5 py-8 md:flex-row md:items-center md:justify-between md:px-8">
+      <div className="mx-auto flex max-w-[820px] flex-col gap-4 px-5 pt-8 pb-28 sm:flex-row sm:items-center sm:justify-between md:px-8 md:pb-32">
         <div className="flex flex-wrap items-baseline gap-3">
-          <span className="signature-wordmark text-[22px] leading-none text-text">
+          <span className="signature-wordmark text-[24px] leading-none text-accent">
             {siteProfile.name}
           </span>
-          <p className="font-mono text-[12px] text-faint">
+          <span className="font-mono text-[12px] text-faint">
             © {new Date().getFullYear()}
-          </p>
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 font-mono text-[12px] text-muted">
+        <div className="flex flex-wrap items-center gap-5 font-mono text-[12.5px] text-muted">
           <a
             href={siteProfile.github}
             target="_blank"

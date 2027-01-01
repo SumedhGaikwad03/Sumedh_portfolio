@@ -3,8 +3,19 @@ export interface DiagramNode {
   label: string;
   role: string;
   description: string;
-  column: number;
-  row: number;
+  /** Desktop spatial canvas coordinates in percentages (0..100) */
+  x: number;
+  y: number;
+}
+
+export interface DiagramEdge {
+  id: string;
+  from: string;
+  to: string;
+  label: string;
+  step: number;
+  bidirectional?: boolean;
+  curveOffset?: number;
 }
 
 export interface ProjectDecision {
@@ -16,8 +27,8 @@ export interface ProjectDecision {
 export interface ProjectDiagram {
   id: string;
   title: string;
-  columns: number;
   nodes: DiagramNode[];
+  edges: DiagramEdge[];
   flows: string[];
   textEquivalent: string;
 }
@@ -25,6 +36,8 @@ export interface ProjectDiagram {
 export interface ProjectItem {
   slug: "perps" | "atrio" | "virtual2reality";
   name: string;
+  repoSlug: string;
+  imageUrl: string;
   oneLiner: string;
   tags: string[];
   liveUrl: string;
@@ -42,8 +55,10 @@ export const projectsData: ProjectItem[] = [
   {
     slug: "perps",
     name: "Perps (PackBag)",
+    repoSlug: "SumedhGaikwad03/Perps",
+    imageUrl: "/previews/perps.png",
     oneLiner:
-      "Event-driven perpetual futures exchange with a deterministic in-memory matching and risk engine.",
+      "Perpetual futures exchange with an in-memory matching engine backed by Redis and PostgreSQL.",
     tags: ["Bun", "Express 5", "Redis Streams", "PostgreSQL", "AWS EC2"],
     liveUrl: "https://packbag.sumedhgaikwad.com",
     githubUrl: "https://github.com/SumedhGaikwad03/Perps",
@@ -55,110 +70,121 @@ export const projectsData: ProjectItem[] = [
       "React 19",
     ],
     problem:
-      "Perpetual futures matching, initial margin checks, and live L2 orderbook updates cannot wait on synchronous relational database transactions, yet every accepted order, fill, position change, and funding transfer must stay durable.",
+      "Matching futures orders, checking initial margin, and pushing live orderbook updates happen too quickly to wait on database commits — yet every fill, order update, and balance change still needs to be stored reliably.",
     points: [
-      "Deterministic in-memory matching engine consuming commands sequentially from the Redis 'engine' stream on a single event loop.",
-      "Risk manager validating leverage and maintenance margin with a 1-second liquidation sweeper and hourly funding rate settlements.",
-      "Redis consumer-group persistence worker (apps/db-events) coalescing and committing fills, orders, positions, and balances to PostgreSQL.",
-      "Live L2 orderbook depth, trade prints, mark prices, and private account state streamed over Bun native WebSockets via Redis Pub/Sub and Hash mirrors.",
+      "A single-threaded in-memory matching engine reads commands cleanly from the Redis 'engine' stream so fills always happen in a predictable order.",
+      "The risk manager validates leverage and margin in memory, runs a 1-second liquidation sweeper, and settles hourly funding rates.",
+      "A consumer-group persistence worker (apps/db-events) batches engine events from Redis and writes atomic transactions to PostgreSQL.",
+      "Live orderbook depth, trades, mark prices, and private user state stream over Bun WebSockets fed by Redis Pub/Sub and Hash snapshots.",
     ],
     deployment:
-      "Hosted on an AWS EC2 Ubuntu VM behind Cloudflare Tunnel and Caddy. Docker Compose runs the infrastructure services (PostgreSQL 16 and Redis 7 bound to localhost); the application services (engine, db-events, backend, ws, and bots) run under PM2, built and deployed through GitHub Actions CI and SSH.",
+      "Runs on an AWS EC2 Ubuntu VM behind Cloudflare Tunnel and Caddy. Docker Compose runs PostgreSQL 16 and Redis 7 bound to localhost, while the Bun and Node app services (engine, db-events, backend, ws, bots) run under PM2 with GitHub Actions CI and SSH deploys.",
     diagram: {
       id: "perps-arch",
       title: "Event-Driven Exchange Topology",
-      columns: 4,
       nodes: [
         {
           id: "web",
           label: "Web terminal",
           role: "apps/web (React 19)",
           description:
-            "Vite + React trading terminal with TradingView charts and L2 ladders; sends authenticated REST orders and subscribes to live WebSocket topics.",
-          column: 1,
-          row: 1,
+            "Vite and React trading view with TradingView charts and L2 ladders; sends REST orders and listens to live WebSocket topics.",
+          x: 13,
+          y: 22,
         },
         {
           id: "rest",
           label: "REST gateway",
           role: "apps/backend (Express 5)",
           description:
-            "Validates JWTs and order payloads, pushes commands onto Redis stream 'engine', and awaits synchronous Pub/Sub loopback replies by UUID.",
-          column: 2,
-          row: 1,
+            "Validates JWTs and order payloads, pushes commands onto Redis stream 'engine', and waits on a Pub/Sub loopback reply by UUID.",
+          x: 38,
+          y: 22,
         },
         {
           id: "stream-engine",
           label: "Redis stream 'engine'",
           role: "Command log",
           description:
-            "Ordered Redis 7 Stream decoupling HTTP order ingestion from deterministic matching execution.",
-          column: 3,
-          row: 1,
+            "Ordered Redis 7 Stream that separates incoming HTTP order requests from the matching engine loop.",
+          x: 63,
+          y: 22,
         },
         {
           id: "engine",
           label: "Matching engine",
           role: "apps/engine (Bun)",
           description:
-            "Single-threaded L2 price-time matcher, risk engine, 1s liquidation sweeper, and hourly funding processor hydrated from PostgreSQL at boot.",
-          column: 4,
-          row: 1,
-        },
-        {
-          id: "binance",
-          label: "Binance Futures WS",
-          role: "Mark price oracle",
-          description:
-            "External WebSocket feed streaming live mark prices into the matching and risk engine for liquidation and funding calculations.",
-          column: 4,
-          row: 2,
+            "Single-threaded price-time matcher, risk checker, 1s liquidation sweeper, and hourly funding runner loaded from PostgreSQL at startup.",
+          x: 87,
+          y: 22,
         },
         {
           id: "ws-gateway",
           label: "WebSocket gateway",
           role: "apps/ws (Bun WS)",
           description:
-            "Reads instant depth snapshots from Redis Hashes on connect and fans out Pub/Sub updates to connected web terminals.",
-          column: 1,
-          row: 2,
+            "Fetches instant depth snapshots from Redis Hashes on connect and fans out Pub/Sub updates to web terminals.",
+          x: 13,
+          y: 56,
         },
         {
           id: "pubsub",
           label: "Redis Pub/Sub",
           role: "Broadcast & mirrors",
           description:
-            "Broadcasts depth, trades, mark prices, and private user fills while storing Redis Hash snapshots for zero-lag queries.",
-          column: 2,
-          row: 2,
+            "Broadcasts live depth, trades, mark prices, and fills while keeping Redis Hash snapshots ready for quick reads.",
+          x: 38,
+          y: 56,
         },
         {
           id: "stream-db",
           label: "Redis stream 'db-events'",
           role: "Durability queue",
           description:
-            "Asynchronous event stream buffering fills, order updates, positions, and wallet changes off the matching hot path.",
-          column: 3,
-          row: 2,
+            "Async stream buffering fills, order changes, positions, and wallet updates outside the hot matching path.",
+          x: 63,
+          y: 56,
+        },
+        {
+          id: "binance",
+          label: "Binance Futures WS",
+          role: "Mark price oracle",
+          description:
+            "External WebSocket feed bringing live mark prices into the engine for liquidation and funding checks.",
+          x: 87,
+          y: 56,
         },
         {
           id: "db-worker",
           label: "DB worker",
           role: "apps/db-events",
           description:
-            "Consumer-group worker coalescing batches of engine events and writing atomic Prisma transactions.",
-          column: 3,
-          row: 3,
+            "Consumer-group worker batching engine events and saving them cleanly with Prisma transactions.",
+          x: 38,
+          y: 86,
         },
         {
           id: "postgres",
           label: "PostgreSQL",
           role: "Prisma 7 (Docker)",
           description:
-            "Durable relational source of truth for users, wallets, markets, orders, fills, and positions.",
-          column: 4,
-          row: 3,
+            "Source of truth for users, wallets, markets, orders, fills, and open positions.",
+          x: 63,
+          y: 86,
         },
+      ],
+      edges: [
+        { id: "e1", from: "web", to: "rest", label: "POST /order", step: 0, curveOffset: -84 },
+        { id: "e2", from: "rest", to: "stream-engine", label: "xAdd", step: 1, curveOffset: -84 },
+        { id: "e3", from: "stream-engine", to: "engine", label: "xReadGroup", step: 2, curveOffset: -84 },
+        { id: "e4", from: "binance", to: "engine", label: "mark prices", step: 2, curveOffset: 24 },
+        { id: "e5", from: "engine", to: "pubsub", label: "publish", step: 3, curveOffset: -58 },
+        { id: "e6", from: "pubsub", to: "ws-gateway", label: "fanout", step: 4, curveOffset: 84 },
+        { id: "e7", from: "ws-gateway", to: "web", label: "L2 WS stream", step: 4, curveOffset: -24 },
+        { id: "e8", from: "engine", to: "stream-db", label: "xAdd db-events", step: 5, curveOffset: 44 },
+        { id: "e9", from: "stream-db", to: "db-worker", label: "batch consume", step: 5, curveOffset: 36 },
+        { id: "e10", from: "db-worker", to: "postgres", label: "Prisma tx", step: 6, curveOffset: 64 },
       ],
       flows: [
         "Web terminal -> REST gateway -> Redis stream 'engine' -> Matching engine",
@@ -167,41 +193,43 @@ export const projectsData: ProjectItem[] = [
         "Matching engine -> Redis stream 'db-events' -> DB worker -> PostgreSQL",
       ],
       textEquivalent:
-        "Web terminal sends orders to the Express 5 REST gateway, which writes to Redis stream 'engine' and receives synchronous Pub/Sub loopback replies. The single-threaded Matching engine consumes 'engine' while ingesting mark prices from Binance Futures WS, publishes live updates over Redis Pub/Sub through the Bun WebSocket gateway back to the Web terminal, and emits durability events to Redis stream 'db-events' where the DB worker persists transactions to PostgreSQL.",
+        "Web terminal sends orders to the Express 5 REST gateway, which writes to Redis stream 'engine' and awaits a Pub/Sub reply. The single-threaded Matching engine reads 'engine' alongside Binance Futures WS mark prices, fans out live updates via Redis Pub/Sub and the WebSocket gateway back to the Web terminal, and logs durable events to 'db-events' for the DB worker to write to PostgreSQL.",
     },
     decisions: [
       {
         title: "Single-threaded matching loop",
         detail:
-          "Consuming Redis stream 'engine' sequentially in apps/engine eliminates lock contention and ordering races across limit and market fills.",
+          "Reading Redis stream 'engine' sequentially inside apps/engine avoids lock contention and keeps limit and market fills deterministic.",
         tradeoff:
-          "Throughput per engine process is bounded by one core; scaling horizontally means sharding symbols across independent engine instances.",
+          "One engine process tops out at a single CPU core; scaling further means sharding trading pairs across engine instances.",
       },
       {
         title: "Per-instance Pub/Sub loopback",
         detail:
-          "REST requests register a deferred promise keyed by loopbackId UUID so Express returns synchronous HTTP outcomes over an asynchronous stream.",
+          "REST handlers wait on a promise keyed by loopbackId UUID so Express can respond synchronously over an async command stream.",
         tradeoff:
-          "Requires tracking in-flight promise maps with a 10s timeout on each gateway instance.",
+          "Needs an in-flight promise map with a 10-second timeout on each gateway instance.",
       },
       {
         title: "PM2 for apps, Docker Compose for infra",
         detail:
-          "PostgreSQL 16 and Redis 7 run inside Docker Compose bound to localhost, while Bun application processes run directly under PM2 behind Caddy and Cloudflare Tunnel.",
+          "PostgreSQL 16 and Redis 7 run in Docker Compose bound to localhost, while the Bun app services run under PM2 behind Caddy and Cloudflare Tunnel.",
         tradeoff:
-          "Single-VM deployment simplifies operations and exposes only SSH port 22, trading off multi-node high availability.",
+          "Keeps single-VM operations simple with only SSH port 22 exposed, trading off multi-node failover.",
       },
     ],
   },
   {
     slug: "atrio",
     name: "Atrio",
+    repoSlug: "SumedhGaikwad03/ATRIO",
+    imageUrl: "/previews/atrio.jpg",
     oneLiner:
       "Real-time collaborative notes and tasks with multi-tab presence and edit locks.",
     tags: ["TypeScript", "Express 5", "Socket.io", "MongoDB", "React 18"],
     liveUrl: "https://atrio.sumedhgaikwad.com",
     githubUrl: "https://github.com/SumedhGaikwad03/ATRIO",
-    hostingSummary: "Frontend deployed on Vercel; backend deployed on Render.",
+    hostingSummary: "Frontend on Vercel; backend on Render.",
     stack: [
       "React 18",
       "Express 5",
@@ -211,56 +239,61 @@ export const projectsData: ProjectItem[] = [
       "TypeScript (End-to-End)",
     ],
     problem:
-      "Lightweight note apps are typically single-user or rely on polling, while naive WebSocket trackers flash offline whenever a user closes one browser tab or refreshes while keeping another tab open.",
+      "Simple note apps are usually single-player or poll slowly, while naive WebSocket tracking flickers a teammate offline the moment they close or refresh just one browser tab.",
     points: [
-      "Full JavaScript-to-TypeScript migration across React 18 frontend, Express 5 backend, and shared DTO/Socket contracts.",
-      "Connection-counted presence map across tabs (Map<roomId, Map<userId, socketCount>>) preventing premature offline flickers.",
-      "Live note edit locks ('Editing...') broadcast across room sockets with automatic lock release on departure or disconnect.",
-      "Item-level optimistic UI reconciliation and failure rollback without overwriting concurrent collaborator updates.",
-      "passwordChangedAt JWT revocation checked on both HTTP middleware and Socket.io handshakes.",
-      "Jest verification suite: 15 suites / 57 tests on the frontend and 2 suites / 8 tests on the backend.",
+      "Migrated the entire codebase from JavaScript to strict TypeScript across the React 18 frontend, Express 5 API, and shared Socket contracts.",
+      "Connection-counted presence map (Map<roomId, Map<userId, socketCount>>) keeps users online across multiple open tabs until their last tab closes.",
+      "Live note edit locks ('Editing...') notify teammates in the room and clean up automatically if someone disconnects.",
+      "Optimistic UI updates roll back cleanly at the item level on failure without overwriting teammates' concurrent work.",
+      "passwordChangedAt checks revoke old JWTs across both HTTP requests and Socket.io handshakes.",
+      "Covered by 15 Jest suites / 57 tests on the frontend and 2 suites / 8 tests on the backend.",
     ],
     diagram: {
       id: "atrio-arch",
       title: "Dual-Channel Persistence & Realtime Sync",
-      columns: 3,
       nodes: [
         {
           id: "client",
           label: "React client",
           role: "React 18 on Vercel",
           description:
-            "Feature-sliced Vite SPA with optimistic note/task mutations, item-level rollback, and typed Socket.io listeners.",
-          column: 1,
-          row: 1,
+            "Vite SPA handling optimistic note and task edits, item-level rollback, and typed Socket.io room listeners.",
+          x: 18,
+          y: 35,
         },
         {
           id: "rest-api",
           label: "REST API (Express + Zod)",
           role: "Express 5 on Render",
           description:
-            "Validates requests with Zod, verifies JWT + passwordChangedAt and room membership, and persists mutations before broadcasts occur.",
-          column: 2,
-          row: 1,
+            "Validates payloads with Zod, checks JWT + passwordChangedAt and room access, and saves writes before emitting updates.",
+          x: 50,
+          y: 24,
         },
         {
           id: "mongodb",
           label: "MongoDB",
           role: "Mongoose 8",
           description:
-            "Stores users, rooms, notes, and tasks, with Mongoose pre('findOneAndDelete') hooks cascading child document cleanup on last member exit.",
-          column: 3,
-          row: 1,
+            "Stores users, rooms, notes, and tasks, with Mongoose cleanup hooks when the final member leaves a room.",
+          x: 82,
+          y: 24,
         },
         {
           id: "socketio",
           label: "Socket.io server",
           role: "Presence map & edit locks",
           description:
-            "Authenticates handshake JWTs, joins verified room channels, maintains reference-counted multi-tab presence, and broadcasts post-persistence room events.",
-          column: 2,
-          row: 2,
+            "Verifies handshake JWTs, joins room channels, counts multi-tab connections, and broadcasts confirmed updates.",
+          x: 50,
+          y: 74,
         },
+      ],
+      edges: [
+        { id: "a1", from: "client", to: "rest-api", label: "REST + JWT", step: 0, bidirectional: true, curveOffset: -36 },
+        { id: "a2", from: "rest-api", to: "mongodb", label: "durable write", step: 1, bidirectional: true, curveOffset: -74 },
+        { id: "a3", from: "rest-api", to: "socketio", label: "post-persist emit", step: 2, curveOffset: 34 },
+        { id: "a4", from: "client", to: "socketio", label: "presence & locks", step: 3, bidirectional: true, curveOffset: 38 },
       ],
       flows: [
         "React client <-> REST API (Express + Zod) <-> MongoDB",
@@ -268,37 +301,39 @@ export const projectsData: ProjectItem[] = [
         "REST persistence succeeds first -> Socket.io emits room-scoped updates",
       ],
       textEquivalent:
-        "The React client communicates bidirectionally with the Express 5 + Zod REST API for durable MongoDB persistence, and bidirectionally with the Socket.io server for multi-tab room presence and live note edit locks. Room broadcasts are emitted only after MongoDB persistence succeeds.",
+        "The React client talks with the Express 5 + Zod REST API to save changes in MongoDB, and connects with the Socket.io server for multi-tab presence and live note edit locks. Room broadcasts happen only after MongoDB writes succeed.",
     },
     decisions: [
       {
-        title: "Persist via REST before broadcasting via Socket.io",
+        title: "Persist over REST before broadcasting via Socket.io",
         detail:
-          "MongoDB mutations complete through validated Express routes before Socket.io emits room updates to peers.",
+          "MongoDB writes finish through validated Express routes before Socket.io shares updates with the room.",
         tradeoff:
-          "Slightly higher author round-trip than pure socket writes, masked by immediate optimistic UI with item-level rollback on failure.",
+          "Adds a slightly longer round-trip for the writer, hidden smoothly behind optimistic UI updates and item-level rollback.",
       },
       {
         title: "In-memory reference-counted presence",
         detail:
-          "presenceStore tracks open socket counts per (roomId, userId) so closing one tab does not mark a user offline.",
+          "Tracks open socket counts per (roomId, userId) so closing one tab does not mark a user offline.",
         tradeoff:
-          "Presence state lives in single-node Render memory; scaling across multiple backend instances would require a Redis adapter.",
+          "State lives on a single Render instance; horizontal scaling would need a Redis adapter.",
       },
       {
         title: "Stateless passwordChangedAt revocation",
         detail:
-          "Comparing JWT iat timestamps against user.passwordChangedAt invalidates compromised sessions across HTTP and WebSockets without a token blacklist store.",
+          "Comparing token iat timestamps against user.passwordChangedAt invalidates old sessions across HTTP and sockets without a token blocklist.",
         tradeoff:
-          "Requires checking the user record on authenticated requests and socket handshakes.",
+          "Requires checking the user record on authenticated API calls and socket handshakes.",
       },
     ],
   },
   {
     slug: "virtual2reality",
     name: "Virtual2Reality",
+    repoSlug: "SumedhGaikwad03/virtual-reality",
+    imageUrl: "/previews/virtual2reality.jpg",
     oneLiner:
-      "Residential discovery platform and internal admin CRM built for a client.",
+      "Property discovery site and daily internal admin CRM built for a real estate firm.",
     tags: ["React 19", "Express 5", "PostgreSQL 17", "Prisma 7"],
     liveUrl: "https://www.virtual2reality.in/",
     githubUrl: "https://github.com/SumedhGaikwad03/virtual-reality",
@@ -312,82 +347,89 @@ export const projectsData: ProjectItem[] = [
       "Web Push",
     ],
     problem:
-      "A growing Pune real estate advisory firm outgrew a static Phase 1 landing page and Google Sheets lead tracking—needing an internal CRM for developers, projects, rentals, media, and leads alongside crawlable public property pages.",
+      "A Pune real estate firm outgrew a simple static landing page and Google Sheets lead tracker — they needed an internal CRM for projects, developers, rentals, and enquiries alongside public pages search engines could index cleanly.",
     points: [
-      "Public residential property discovery platform and internal admin CRM used daily by the client for developers, projects, unit configurations, rentals, media, and leads.",
-      "Tara, a 100% database-grounded property advisor guiding buyers across live published inventory without hallucinated listings.",
-      "64-bit BigInt paise currency modeling preventing floating-point roundoff errors across Crore and Lakh denominations.",
-      "Pre-flight DNS resolution and private/loopback IP address checks protecting listing import scraping against SSRF.",
-      "Server-rendered SEO pages (metadata, JSON-LD, and sitemap.xml) generated by Express on Render and served through Vercel rewrites.",
+      "Public residential discovery site paired with an internal admin CRM used daily for developers, projects, unit configurations, rentals, media, and leads.",
+      "Includes Tara, a database-grounded property advisor that answers buyer questions strictly from live published listings.",
+      "Uses 64-bit BigInt paise integers so Crore and Lakh price calculations stay exact without floating-point rounding bugs.",
+      "Pre-flight DNS lookup and private/loopback IP checks guard the listing importer against SSRF.",
+      "Server-rendered SEO pages, JSON-LD metadata, and sitemap.xml are built by Express on Render and served through Vercel rewrites.",
     ],
     diagram: {
       id: "v2r-arch",
       title: "Public Discovery, SEO Rewrites & Admin CRM",
-      columns: 4,
       nodes: [
         {
           id: "browser",
           label: "Browser",
-          role: "Buyers & Admin CRM users",
+          role: "Buyers & CRM users",
           description:
-            "Property buyers exploring listings and Tara advisor, plus firm staff managing inventory and leads inside the CRM.",
-          column: 1,
-          row: 1,
+            "Home buyers browsing listings and chatting with Tara, plus staff managing projects and leads in the CRM.",
+          x: 13,
+          y: 30,
         },
         {
           id: "vercel",
           label: "Vercel (SPA and rewrites)",
-          role: "Static SPA + route proxy",
+          role: "SPA + route proxy",
           description:
-            "Serves the React 19 Vite SPA and proxies /api/*, /sitemap.xml, and crawler-ready SEO routes to Express on Render via vercel.json rewrites.",
-          column: 2,
-          row: 1,
+            "Serves the React 19 app and rewrites /api/*, /sitemap.xml, and SEO routes to Express on Render via vercel.json.",
+          x: 38,
+          y: 30,
         },
         {
           id: "express",
           label: "Express on Render",
-          role: "API & server-rendered SEO",
+          role: "API & SEO HTML",
           description:
-            "6-tier Express 5 TypeScript backend handling public search, Admin CRM CRUD, SSRF-checked listing imports, and server-rendered SEO HTML responses.",
-          column: 3,
-          row: 1,
+            "Express 5 TypeScript backend handling public search, Admin CRM CRUD, SSRF-checked imports, and server-rendered SEO pages.",
+          x: 63,
+          y: 30,
         },
         {
           id: "prisma",
           label: "Prisma 7",
           role: "@prisma/adapter-pg",
           description:
-            "Type-safe repository layer enforcing double-publication guards and BigInt paise conversions.",
-          column: 4,
-          row: 1,
+            "Typed repository layer enforcing publication guards and BigInt paise pricing conversions.",
+          x: 87,
+          y: 30,
+        },
+        {
+          id: "webpush",
+          label: "Web Push",
+          role: "VAPID lead alerts",
+          description:
+            "Sends instant browser push notifications to team admins when new property or rental leads come in.",
+          x: 38,
+          y: 78,
+        },
+        {
+          id: "cloudinary",
+          label: "Cloudinary",
+          role: "Buffer streaming",
+          description:
+            "Streams image, video, and document uploads straight from Multer memory buffers without saving to disk.",
+          x: 63,
+          y: 78,
         },
         {
           id: "postgresql",
           label: "PostgreSQL 17",
           role: "Relational store",
           description:
-            "Stores Developer, Project, Configuration, RentalProperty, Lead, RentalEnquiry, Media, Admin, and PushSubscription entities.",
-          column: 4,
-          row: 2,
+            "Stores developers, projects, unit configurations, rentals, enquiries, media, admins, and push subscriptions.",
+          x: 87,
+          y: 78,
         },
-        {
-          id: "cloudinary",
-          label: "Cloudinary",
-          role: "Media storage",
-          description:
-            "Streams IMAGE, VIDEO, and DOCUMENT assets from Multer memory buffers without saving files to local container disks.",
-          column: 3,
-          row: 2,
-        },
-        {
-          id: "webpush",
-          label: "Web Push",
-          role: "VAPID notifications",
-          description:
-            "Delivers instant browser push alerts to team admins when new property or rental leads arrive.",
-          column: 2,
-          row: 2,
-        },
+      ],
+      edges: [
+        { id: "v1", from: "browser", to: "vercel", label: "HTTPS", step: 0, curveOffset: -80 },
+        { id: "v2", from: "vercel", to: "express", label: "rewrites /api & SEO", step: 1, curveOffset: -84 },
+        { id: "v3", from: "express", to: "prisma", label: "repos", step: 2, curveOffset: -80 },
+        { id: "v4", from: "prisma", to: "postgresql", label: "SQL", step: 3, curveOffset: 28 },
+        { id: "v5", from: "express", to: "cloudinary", label: "media stream", step: 4, curveOffset: 28 },
+        { id: "v6", from: "express", to: "webpush", label: "VAPID push", step: 5, curveOffset: -30 },
       ],
       flows: [
         "Browser -> Vercel (SPA and rewrites) -> Express on Render (API and server-rendered SEO pages) -> Prisma -> PostgreSQL",
@@ -395,29 +437,29 @@ export const projectsData: ProjectItem[] = [
         "Express on Render -> Web Push (real-time CRM lead notifications)",
       ],
       textEquivalent:
-        "Browser requests reach Vercel, which serves the React 19 SPA and routes API and SEO paths through vercel.json rewrites to Express on Render. Express generates server-rendered SEO pages and handles CRM and discovery workflows through Prisma into PostgreSQL 17, while streaming media to Cloudinary and dispatching Web Push lead notifications.",
+        "Requests hit Vercel, which serves the React 19 SPA and proxies API and SEO routes through vercel.json rewrites to Express on Render. Express serves SEO HTML and handles CRM and buyer workflows through Prisma and PostgreSQL 17, while streaming media to Cloudinary and sending Web Push lead alerts.",
     },
     decisions: [
       {
         title: "Server-rendered SEO via Vercel rewrites to Express",
         detail:
-          "Crawler-facing routes rewrite through vercel.json to Express on Render, which renders metadata and Schema.org HTML directly from live PostgreSQL state.",
+          "Crawler routes rewrite via vercel.json to Express on Render, rendering metadata and Schema.org HTML straight from PostgreSQL.",
         tradeoff:
-          "SEO HTML responses depend on the Render backend warm path rather than running inside Vercel Edge functions.",
+          "SEO HTML relies on the Render backend warm path instead of running inside Vercel Edge functions.",
       },
       {
         title: "DNS pre-flight SSRF checks on listing imports",
         detail:
-          "import/scraper.ts resolves DNS and rejects private, loopback, and link-local IPv4/IPv6 ranges before opening HTTP requests (with a 2 MB byte cap and 10s timeout).",
+          "import/scraper.ts resolves DNS and blocks private, loopback, and link-local IP ranges before fetching URLs (with a 2 MB limit and 10s timeout).",
         tradeoff:
-          "Adds an asynchronous lookup step before fetching external property pages.",
+          "Adds a quick lookup step before fetching external listing pages.",
       },
       {
         title: "64-bit BigInt pricing in paise",
         detail:
-          "Normalizing Crore and Lakh inputs into integer paise inside PostgreSQL removes IEEE-754 decimal drift.",
+          "Storing Crore and Lakh prices as integer paise in PostgreSQL eliminates floating-point rounding drift.",
         tradeoff:
-          "Requires explicit BigInt-to-string serialization across API boundaries.",
+          "Needs explicit BigInt string conversion across API JSON boundaries.",
       },
     ],
   },

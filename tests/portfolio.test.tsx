@@ -24,14 +24,17 @@ function renderRoute(initialEntry: string) {
 describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    document.documentElement.classList.add("dark");
+    document.documentElement.classList.remove("light");
+    window.localStorage.clear();
   });
 
-  it("renders Home with one h1, exact positioning, Currently Building loop, 3 Selected Work cards, Experience, Stack, Academics, and Contact", () => {
+  it("renders Home with one h1, first-principles intro, Currently Building loop, 3 Selected Work cards, Experience, Skills, Academics, and Contact", () => {
     renderRoute("/");
 
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent("Sumedh Gaikwad");
+    expect(headings[0]).toHaveTextContent(/first principles/i);
 
     expect(screen.getByText(/Applied AI Engineer/)).toBeInTheDocument();
     expect(screen.getByText(/Full-Stack Developer/)).toBeInTheDocument();
@@ -48,7 +51,12 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
     expect(within(buildingSection).getByText("SELF-HEAL")).toBeInTheDocument();
     expect(within(buildingSection).queryAllByRole("link")).toHaveLength(0);
 
-    // Selected Work: strictly 3 project cards
+    // First-principles scroll editorial band (Reason, Architect, Build)
+    expect(screen.getByText("Reason")).toBeInTheDocument();
+    expect(screen.getByText("Architect")).toBeInTheDocument();
+    expect(screen.getByText("Build")).toBeInTheDocument();
+
+    // Selected Work: strictly 3 GitHub-style project cards
     const workSection = document.getElementById("work")!;
     const workArticles = within(workSection).getAllByRole("article");
     expect(workArticles).toHaveLength(3);
@@ -68,6 +76,25 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
     expect(within(academicsSection).getByText(/8\.83/)).toBeInTheDocument();
     expect(within(academicsSection).getByText(/9\.47/)).toBeInTheDocument();
     expect(within(academicsSection).getByText(/Published in IJIRT \(April 2026\)/)).toBeInTheDocument();
+  });
+
+  it("toggles smoothly from default terminal dark mode to light mode and back via BottomDock", () => {
+    renderRoute("/");
+
+    const toLightBtn = screen.getByRole("button", { name: "Switch to light mode" });
+    expect(toLightBtn).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    fireEvent.click(toLightBtn);
+    expect(document.documentElement.classList.contains("light")).toBe(true);
+    expect(window.localStorage.getItem("sumedh-portfolio-theme-v2")).toBe("light");
+
+    const toDarkBtn = screen.getByRole("button", { name: "Switch to dark mode" });
+    expect(toDarkBtn).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(toDarkBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(window.localStorage.getItem("sumedh-portfolio-theme-v2")).toBe("dark");
   });
 
   it("supports Copy email with visible confirmation and aria-live announcement", async () => {
@@ -95,7 +122,6 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
       expect(h1s).toHaveLength(1);
       expect(h1s[0]).toHaveTextContent(project.name);
 
-      // Interactive architecture diagram nodes respond to click and keyboard focus
       const diagramRegion = screen.getByRole("region", { name: `${project.diagram.title} nodes` });
       const nodeButtons = within(diagramRegion).getAllByRole("button");
       expect(nodeButtons.length).toBeGreaterThanOrEqual(4);
@@ -110,7 +136,6 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
       expect(nodeButtons[2]).toHaveAttribute("aria-pressed", "true");
       expect(screen.getByText(thirdNode.description)).toBeInTheDocument();
 
-      // Text equivalent present
       expect(screen.getByText("Text equivalent")).toBeInTheDocument();
       expect(screen.getByText(project.diagram.textEquivalent)).toBeInTheDocument();
 
@@ -174,18 +199,15 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
       for (const term of excludedTerms) {
         expect(text.includes(term)).toBe(false);
       }
-      if (!file.endsWith("portfolio.test.tsx")) {
-        for (const darkHex of ["#0A0A0B", "#111113", "#17171A", "#8AB4F8"]) {
-          expect(text.includes(darkHex)).toBe(false);
-        }
-      }
     }
 
     const css = fs.readFileSync(path.join(root, "src", "index.css"), "utf8");
-    expect(css).toContain("--color-bg: #FFFFFF");
-    expect(css).toContain("--color-surface: #F8FAFC");
-    expect(css).toContain("--color-accent: #00538C");
-    expect(css).toContain("--font-serif:");
-    expect(css).toContain("--font-signature:");
+    expect(css).toContain("--font-signature: \"Alex Brush\"");
+    expect(css).toContain("--font-serif: \"Newsreader\"");
+    expect(css).toContain("--font-sans: \"Geist Sans\"");
+    expect(css).toContain("--font-sketch: \"Virgil\"");
+    expect(css).toContain("--font-mono: \"JetBrains Mono\"");
+    expect(css).toContain("--color-accent: #34D399");
+    expect(css).toContain("glass-dock");
   });
 });

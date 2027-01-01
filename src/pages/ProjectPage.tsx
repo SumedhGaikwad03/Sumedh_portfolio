@@ -26,22 +26,23 @@ export default function ProjectPage() {
   const nextProject = projectsData[(projectIndex + 1) % projectsData.length];
 
   return (
-    <article className="mx-auto max-w-[820px] px-5 pt-12 pb-20 md:px-8 md:pt-16 md:pb-24 space-y-12 md:space-y-16">
+    <article className="mx-auto max-w-[820px] px-5 pt-12 pb-28 md:px-8 md:pt-16 md:pb-32 space-y-14">
       {/* Back link + Header */}
       <header className="space-y-6">
         <Link
           to="/#work"
-          className="group inline-flex items-center gap-1.5 font-mono text-[13px] text-muted hover:text-accent interactive-control"
+          className="group inline-flex items-center gap-1.5 font-mono text-[13.5px] text-muted hover:text-accent interactive-control"
         >
           <ArrowLeftIcon className="w-3.5 h-3.5" />
           <span>Back to work</span>
         </Link>
 
         <div className="space-y-3">
-          <h1 className="font-serif text-[36px] md:text-[44px] font-normal leading-[1.12] tracking-[-0.02em] text-text">
+          <div className="font-mono text-[12.5px] text-accent">{project.repoSlug}</div>
+          <h1 className="font-serif text-[36px] md:text-[46px] font-normal leading-[1.1] tracking-[-0.02em] text-text">
             {project.name}
           </h1>
-          <p className="max-w-[60ch] text-[17px] md:text-[18px] font-normal text-muted leading-relaxed">
+          <p className="max-w-[60ch] text-[17px] md:text-[18px] text-muted leading-relaxed">
             {project.oneLiner}
           </p>
         </div>
@@ -50,19 +51,19 @@ export default function ProjectPage() {
           {project.stack.map((item) => (
             <span
               key={item}
-              className="rounded-[6px] border border-border bg-surface px-2.5 py-1 font-mono text-[12px] text-muted"
+              className="rounded-[6px] border border-border bg-surface px-2.5 py-1 font-mono text-[12.5px] text-muted"
             >
               {item}
             </span>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 font-mono text-[13px]">
+        <div className="flex flex-wrap items-center gap-5 font-mono text-[13.5px]">
           <a
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group editorial-link inline-flex items-center gap-1 font-semibold text-accent"
+            className="group calm-link inline-flex items-center gap-1 font-medium text-accent"
           >
             <span>Live</span>
             <ArrowUpRightIcon className="w-3.5 h-3.5 arrow-shift" />
@@ -72,38 +73,45 @@ export default function ProjectPage() {
             href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group editorial-link inline-flex items-center gap-1 font-medium text-text hover:text-accent"
+            className="group calm-link inline-flex items-center gap-1 font-medium text-text"
           >
             <span>GitHub</span>
             <ArrowUpRightIcon className="w-3.5 h-3.5 arrow-shift" />
           </a>
         </div>
 
-        <div className="h-px w-full bg-border" />
+        {/* Real project build preview */}
+        <div className="overflow-hidden rounded-[12px] border border-border bg-surface">
+          <img
+            src={project.imageUrl}
+            alt={`${project.name} live interface`}
+            className="w-full max-h-[420px] object-cover object-top"
+          />
+        </div>
       </header>
 
       {/* Problem */}
       <section aria-labelledby="problem-heading" className="space-y-4">
-        <SectionHeading id="problem-heading" index="01" title="Problem" />
-        <p className="max-w-[60ch] text-[16px] text-text leading-relaxed">
+        <SectionHeading id="problem-heading" title="Problem" />
+        <p className="max-w-[62ch] text-[16.5px] md:text-[17px] text-muted leading-[1.78]">
           {project.problem}
         </p>
       </section>
 
       {/* Architecture Diagram */}
       <section aria-labelledby="architecture-heading" className="space-y-5">
-        <SectionHeading id="architecture-heading" index="02" title="Architecture" />
+        <SectionHeading id="architecture-heading" title="Architecture" />
         <ArchitectureDiagram diagram={project.diagram} />
       </section>
 
-      {/* Key Engineering Points & Deployment */}
+      {/* Highlights & Deployment */}
       <section aria-labelledby="implementation-heading" className="space-y-5">
-        <SectionHeading id="implementation-heading" index="03" title="Implementation" />
+        <SectionHeading id="implementation-heading" title="Implementation" />
 
-        <div className="rounded-[10px] border border-border bg-surface p-5 md:p-6 space-y-4">
-          <ul className="max-w-[60ch] space-y-2 text-[15px] text-muted">
+        <div className="rounded-[12px] border border-border bg-surface p-6 space-y-5">
+          <ul className="max-w-[62ch] space-y-2.5 text-[15.5px] text-muted leading-relaxed">
             {project.points.map((point) => (
-              <li key={point} className="flex items-start gap-2.5 leading-relaxed">
+              <li key={point} className="flex items-start gap-2.5">
                 <span className="text-faint select-none" aria-hidden="true">
                   –
                 </span>
@@ -114,10 +122,10 @@ export default function ProjectPage() {
 
           {(project.deployment || project.hostingSummary) && (
             <div className="border-t border-border pt-4 space-y-1">
-              <span className="block font-mono text-[12px] font-medium text-faint">
+              <span className="block font-mono text-[12px] font-medium text-accent">
                 Deployment
               </span>
-              <p className="max-w-[60ch] text-[15px] text-text leading-relaxed">
+              <p className="max-w-[62ch] text-[15px] text-text leading-relaxed">
                 {project.deployment ?? project.hostingSummary}
               </p>
             </div>
@@ -127,21 +135,21 @@ export default function ProjectPage() {
 
       {/* Engineering Decisions */}
       <section aria-labelledby="decisions-heading" className="space-y-5">
-        <SectionHeading id="decisions-heading" index="04" title="Key Decisions" />
+        <SectionHeading id="decisions-heading" title="Key Decisions" />
 
         <div className="grid gap-4 md:grid-cols-3">
           {project.decisions.map((decision) => (
             <div
               key={decision.title}
-              className="rounded-[10px] border border-border bg-surface p-5 space-y-3 min-w-0"
+              className="rounded-[12px] border border-border bg-surface p-5 space-y-2.5 min-w-0"
             >
-              <h3 className="text-[15px] font-semibold text-text">
+              <h3 className="text-[16px] font-semibold text-text leading-snug">
                 {decision.title}
               </h3>
-              <p className="text-[13px] text-muted leading-relaxed">
+              <p className="text-[14px] text-muted leading-relaxed">
                 {decision.detail}
               </p>
-              <p className="text-[12px] text-faint border-t border-border pt-2.5 leading-relaxed">
+              <p className="text-[13px] text-faint border-t border-border pt-2.5 leading-relaxed">
                 Tradeoff: {decision.tradeoff}
               </p>
             </div>
@@ -150,13 +158,13 @@ export default function ProjectPage() {
       </section>
 
       {/* Links + Next Project */}
-      <footer className="border-t border-border pt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-5 font-mono text-[13px]">
+      <footer className="border-t border-border pt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-5 font-mono text-[13.5px]">
           <a
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group editorial-link inline-flex items-center gap-1 font-semibold text-accent"
+            className="group calm-link inline-flex items-center gap-1 font-medium text-accent"
           >
             <span>Live</span>
             <ArrowUpRightIcon className="w-3.5 h-3.5 arrow-shift" />
@@ -165,7 +173,7 @@ export default function ProjectPage() {
             href={project.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group editorial-link inline-flex items-center gap-1 font-medium text-muted hover:text-accent"
+            className="group calm-link inline-flex items-center gap-1 font-medium text-muted hover:text-accent"
           >
             <span>GitHub</span>
             <ArrowUpRightIcon className="w-3.5 h-3.5 arrow-shift" />
@@ -174,13 +182,13 @@ export default function ProjectPage() {
 
         <Link
           to={`/projects/${nextProject.slug}`}
-          className="group interactive-card inline-flex items-center justify-between gap-4 px-4 py-3 min-w-0"
+          className="group interactive-card inline-flex items-center justify-between gap-4 px-5 py-3.5 min-w-0"
         >
           <div className="min-w-0">
             <span className="block font-mono text-[12px] text-faint">
               Next project
             </span>
-            <span className="block text-[15px] font-medium text-text truncate">
+            <span className="block text-[15px] font-semibold text-text truncate">
               {nextProject.name}
             </span>
           </div>

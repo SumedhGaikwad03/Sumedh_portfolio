@@ -14,7 +14,10 @@
     "@fontsource/alex-brush": "^6.0.2",
     "@fontsource/geist-mono": "^6.0.2",
     "@fontsource/geist-sans": "^6.0.2",
+    "@fontsource/jetbrains-mono": "^6.0.3",
     "@fontsource/newsreader": "^6.0.3",
+    "@fontsource/plus-jakarta-sans": "^6.0.2",
+    "@fontsource/virgil": "^6.0.2",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.1"

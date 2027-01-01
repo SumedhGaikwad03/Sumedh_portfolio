@@ -38,7 +38,16 @@
       ]
     },
     {
-      "source": "/((?!assets/|resume\\.pdf|robots\\.txt).*)",
+      "source": "/previews/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/((?!assets/|previews/|resume\\.pdf|robots\\.txt).*)",
       "headers": [
         {
           "key": "Content-Security-Policy-Report-Only",
@@ -53,7 +62,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|resume\\.pdf|robots\\.txt).*)",
+      "source": "/((?!assets/|previews/|resume\\.pdf|robots\\.txt).*)",
       "destination": "/index.html"
     }
   ]

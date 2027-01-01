@@ -1,42 +1,23 @@
 # Portfolio Design System
 
-## 1. Reference synthesis
-Visual rhythm and typography pairing incorporate structural polish from `https://www.deepanshu.live/#`, adapted onto Sumedh's pure white light palette (`#FFFFFF`) with 100% original content and structure (zero copied text, metrics, or personal bio).
+## 1. Visual Direction
+Open, unboxed single-column portfolio combining editorial typography (`Alex Brush` signature badge in top-left, `Newsreader` serif Hero headline, `Geist Sans` body and unnumbered headings, `JetBrains Mono` metadata/code chips, and `Virgil` for the interactive `Reason` / `Architect` / `Build` scroll section) with a sleek green-and-black matte terminal palette (`#090B0A` / `#101412` default dark, `#F8FAF8` / `#FFFFFF` optional light mode toggle), frosted glass Header/Dock (`glass-bar` / `glass-dock`), GitHub project cards with real build previews (`/previews/*.png|jpg` + `Source` badge), and icon-badged `Skills` pills.
 
-| Reference | Status | Adopted Visual Patterns (Adapted to White Theme) |
-|---|---|---|
-| deepanshu.live | Inspected (`1280x800`) | 4-font editorial pairing (`Alex Brush` signature wordmark with tilted hairline underline, `Newsreader` display serif + italic accent phrase, `Geist Sans` body/section headings, `Geist Mono` indices/links/dates); `01` mono index + `h2` + `1px` hairline rule section bars; narrow `~820px` single-column reading rhythm; restrained underlined mono links (`editorial-link`); crisp hairline elevation on card hover. |
-| deepakv.me | Not inspected | none |
-| aditipolkam.me | Not inspected | none |
-| siddz.com | Not inspected | none |
+## 2. Tokens
+| Token | Dark (Default) | Light (Toggle) | Use |
+|---|---|---|---|
+| bg | `#090B0A` | `#F8FAF8` | page canvas |
+| surface | `#101412` | `#FFFFFF` | cards, dock surface |
+| surface-2 | `#171D19` | `#EFF4F0` | hover, pills, diagram nodes |
+| border | `#212A24` | `#DCE5DE` | 1px card & divider borders |
+| border-hover | `#324237` | `#BDCBC0` | hover & focus borders |
+| text | `#F0F4F1` | `#111613` | primary headings |
+| muted | `#9EA8A1` | `#4A554E` | body prose (`16px–17.5px`) |
+| faint | `#78847C` | `#637068` | metadata, dates |
+| accent | `#34D399` | `#0D7A4E` | signature, italic hero accent, links, emerald active borders |
+| on-accent | `#06130D` | `#FFFFFF` | text on accent CTA |
+| ok | `#22C55E` | `#15803D` | status indicator signals |
 
-## 2. Tokens (Editorial Crisp White Theme)
-| Token | Value | Use |
-|---|---|---|
-| bg | `#FFFFFF` | page canvas |
-| surface | `#F8FAFC` | cards |
-| surface-2 | `#F1F5F9` | hover, code, diagram nodes |
-| border | `#E2E8F0` | default 1px border & hairline rules |
-| border-hover | `#CBD5E1` | hover, focus containers |
-| text | `#0F172A` | primary headings & ink |
-| muted | `#475569` | body copy |
-| faint | `#5B6778` | metadata, dates |
-| accent | `#00538C` | editorial cobalt blue: section headings, italic accents, links, focus ring, primary CTA |
-| on-accent | `#FFFFFF` | text on primary CTA |
-| ok | `#16A34A` | `OPEN_TO_WORK` status dot only |
-
-- Fonts (self-hosted via `@fontsource`): `Geist Sans` (UI/body/section titles), `Newsreader` (`400`/`500` + italic for Hero `h1` & editorial highlights), `Alex Brush` (signature header/footer wordmark), `Geist Mono` (indices, dates, tags, links).
-- Layout: `max-width: 820px`; prose `60ch`; side padding `20px / 32px`; section gap `96px` desktop, `64px` mobile.
-- Motion: `160ms cubic-bezier(.2,.8,.2,1)`; card hover shifts `border-hover`, `surface-2`, `-2px` Y lift with whisper-soft shadow (`0 1px 2px rgba(15,23,42,0.04), 0 10px 24px -16px rgba(15,23,42,0.14)`). Link arrows shift `2px`.
-
-## 3. Route map
-- `/`: Hero, Summary, Currently Building, Selected Work, Experience, Tech Stack, Academics, Current Focus, Contact
-- `/projects/perps`, `/projects/atrio`, `/projects/virtual2reality`: back link, header, problem, architecture diagram, implementation, key decisions, links, next project
-- `*`: not found, link home
-
-## 4. Invariants
-- No horizontal overflow at `390`, `768`, or `1280px`; `min-w-0` on every grid/flex child with code, URLs, or truncated text.
-- One `h1` per route, landmarks, skip link, visible focus ring (`2px` accent, `2px` offset).
-- `prefers-reduced-motion` disables transitions, card lift, and smooth scrolling.
-- Text contrast AA/AAA across `#FFFFFF`, `#F8FAFC`, and `#F1F5F9` (`#00538C` hits `7.7:1` on `#FFFFFF`).
-- Per-route `document.title`; instant scroll to top on route change; `/#work` anchors work directly.
+## 3. Verification & Content Sources
+- Positioning, exclusions (`Finance One`, `Smart Traffic`, `STD | ENG`, `8.33`), and verified project links come from `PORTFOLIO_CONTEXT.md` and `public/resume.pdf` (`CGPA: 8.83`, `SGPA: 9.47`).
+- Engineering principles (`Correctness > Cleverness`, `Evidence > Claims`, `Explicit State > Hidden Magic`, `Boring Infra > Fragile Abstractions`) are synced from `https://github.com/SumedhGaikwad03/SumedhGaikwad03`.

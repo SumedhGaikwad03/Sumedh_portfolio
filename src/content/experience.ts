@@ -14,9 +14,9 @@ export const experienceData: ExperienceEntry[] = [
     location: "Pune",
     period: "Aug 2025 · Jul–Sep 2026",
     points: [
-      "Aug 2025: Phase 1 landing page with Google Sheets enquiry capture.",
-      "The founder was impressed; I offered to build the full platform and internal CRM, and built it (Jul–Sep 2026, hardened through Dec 2026).",
-      "The client uses it daily.",
+      "Started in August 2025 with a clean landing page that sent property enquiries straight into Google Sheets.",
+      "The founder liked how it shipped, so I offered to build out the full platform and internal CRM — owning the build from July to September 2026 and hardening it through December.",
+      "Their team relies on it every day to manage properties, media, and buyer enquiries.",
     ],
     links: [
       { label: "virtual2reality.in", href: "https://www.virtual2reality.in/", external: true },
@@ -29,7 +29,7 @@ export const experienceData: ExperienceEntry[] = [
     location: "Pune",
     period: "Jan 2025 — Aug 2025",
     points: [
-      "Built and maintained frontend and backend features for client projects, including REST APIs and database integration.",
+      "Built and maintained frontend and backend features for client projects, working on REST APIs and database integrations alongside senior engineers.",
     ],
   },
 ];

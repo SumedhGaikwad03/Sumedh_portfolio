@@ -24,12 +24,17 @@ export interface CurrentlyBuildingData {
   loopBackLabel: string;
 }
 
+export interface EngineeringPrinciple {
+  title: string;
+  detail: string;
+}
+
 export const siteProfile: SiteProfile = {
   name: "Sumedh Gaikwad",
   title: "Applied AI Engineer | Full-Stack Developer",
   location: "Pune, India",
   status: "OPEN_TO_WORK",
-  bio: "I build production TypeScript systems, event-driven backends and loop-engineered AI applications, deployed with Docker on Linux VMs and AWS.",
+  bio: "I'm Sumedh, an applied AI and full-stack engineer in Pune. Every schema, queue, and boundary exists for a reason — from Perps on AWS EC2 to self-verifying AI loops.",
   email: "sumedhgaikwad.dev@gmail.com",
   github: "https://github.com/SumedhGaikwad03",
   linkedin: "https://www.linkedin.com/in/sumedh-gaikwad-8b95292a6/",
@@ -37,22 +42,41 @@ export const siteProfile: SiteProfile = {
   resumeUrl: "/resume.pdf",
 };
 
+export const engineeringPrinciples: EngineeringPrinciple[] = [
+  {
+    title: "Correctness > Cleverness",
+    detail: "Exact precision and tested state transitions first — zero silent drift.",
+  },
+  {
+    title: "Evidence > Claims",
+    detail: "Real build verification and deterministic invariants over vanity metrics.",
+  },
+  {
+    title: "Explicit State > Hidden Magic",
+    detail: "Typed contracts, connection counts, and predictable queue boundaries.",
+  },
+  {
+    title: "Boring Infra > Fragile Abstractions",
+    detail: "PostgreSQL, Redis, Docker, and Linux VMs over unnecessary complexity.",
+  },
+];
+
 export const summaryText =
-  "Perps, my event-driven futures exchange, runs on an AWS EC2 VM. I am now working on AI and loop engineering: prompt, generate, build and verify, self-heal.";
+  "Obsessed with correctness, architecture, and the details users actually notice — turning constraints into fast TypeScript backends and verified AI loops.";
 
 export const currentlyBuilding: CurrentlyBuildingData = {
   name: "AI App Builder (Lovable-Scale Replica)",
   badge: "IN_PROGRESS",
   description:
-    "An AI app builder designed to behave as close to a production system as I can make it, applying the cloud deployment practice I learned running Perps on an AWS VM.",
+    "An AI app builder engineered to verify generated code inside real build and runtime loops, applying the AWS and Docker workflows proven on Perps.",
   steps: [
     { num: "01", label: "PROMPT" },
     { num: "02", label: "GENERATE" },
     { num: "03", label: "BUILD & VERIFY" },
     { num: "04", label: "SELF-HEAL" },
   ],
-  loopBackLabel: "04 -> 03 retry loop until build & runtime checks pass",
+  loopBackLabel: "04 -> 03 retries until build and runtime checks pass",
 };
 
 export const currentFocusText =
-  "AI and loop engineering, and production cloud deployment.";
+  "First-principles Applied AI engineering, verification loops, and reliable cloud deployments.";

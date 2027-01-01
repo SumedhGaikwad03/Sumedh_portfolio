@@ -1,10 +1,11 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Navbar from "./components/Navbar";
+import BottomDock from "./components/BottomDock";
 import Footer from "./components/Footer";
+import Navbar from "./components/Navbar";
 import ScrollManager from "./components/ScrollManager";
 import Home from "./pages/Home";
-import ProjectPage from "./pages/ProjectPage";
 import NotFound from "./pages/NotFound";
+import ProjectPage from "./pages/ProjectPage";
 
 export function AppRoutes() {
   return (
@@ -22,6 +23,7 @@ export function AppRoutes() {
         </Routes>
       </main>
       <Footer />
+      <BottomDock />
     </div>
   );
 }
