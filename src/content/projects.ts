@@ -21,7 +21,6 @@ export interface DiagramEdge {
 export interface ProjectDecision {
   title: string;
   detail: string;
-  tradeoff: string;
 }
 
 export interface ProjectDiagram {
@@ -36,6 +35,7 @@ export interface ProjectDiagram {
 export interface ProjectItem {
   slug: "perps" | "atrio" | "virtual2reality";
   name: string;
+  badge?: string;
   repoSlug: string;
   imageUrl: string;
   oneLiner: string;
@@ -72,9 +72,8 @@ export const projectsData: ProjectItem[] = [
     problem:
       "Matching futures orders, checking initial margin, and pushing live orderbook updates happen too quickly to wait on database commits — yet every fill, order update, and balance change still needs to be stored reliably.",
     points: [
-      "Zero-signup one-click demo spins up an isolated demo account funded with $25,000 test margin so visitors can trade live immediately.",
       "A single-threaded in-memory matching engine reads commands cleanly from the Redis 'engine' stream so fills always happen in a predictable order.",
-      "The risk manager validates leverage and margin in memory, runs a 1-second liquidation sweeper, and settles hourly funding rates.",
+      "The risk manager validates leverage and margin in memory, runs a 1-second liquidation sweeper, handles Auto-Deleveraging (ADL), and settles hourly funding rates.",
       "A consumer-group persistence worker (apps/db-events) batches engine events from Redis and writes atomic transactions to PostgreSQL.",
       "Live orderbook depth, trades, mark prices, and private user state stream over Bun WebSockets fed by Redis Pub/Sub and Hash snapshots.",
     ],
@@ -198,25 +197,24 @@ export const projectsData: ProjectItem[] = [
     },
     decisions: [
       {
-        title: "Single-threaded matching loop",
+        title: "In-memory matching for fast, ordered execution",
         detail:
-          "Reading Redis stream 'engine' sequentially inside apps/engine avoids lock contention and keeps limit and market fills deterministic.",
-        tradeoff:
-          "One engine process tops out at a single CPU core; scaling further means sharding trading pairs across engine instances.",
+          "Matching orders and checking margin directly against database queries is too slow when markets move fast. I kept the active order book and matching loop inside memory with a single sequential lock so every fill happens quickly and in strict order.",
       },
       {
-        title: "Per-instance Pub/Sub loopback",
+        title: "Persistent data with a backup recovery path",
         detail:
-          "REST handlers wait on a promise keyed by loopbackId UUID so Express can respond synchronously over an async command stream.",
-        tradeoff:
-          "Needs an in-flight promise map with a 10-second timeout on each gateway instance.",
+          "An in-memory engine still has to survive crashes without losing open orders or balances. Events persist asynchronously to PostgreSQL while Redis snapshots speed up restarts — and if a snapshot is missing or corrupted, the engine automatically falls back to hydrating full state straight from PostgreSQL.",
       },
       {
-        title: "PM2 for apps, Docker Compose for infra",
+        title: "Working through dozens of exchange edge cases",
         detail:
-          "PostgreSQL 16 and Redis 7 run in Docker Compose bound to localhost, while the Bun app services run under PM2 behind Caddy and Cloudflare Tunnel.",
-        tradeoff:
-          "Keeps single-VM operations simple with only SSH port 22 exposed, trading off multi-node failover.",
+          "Happy-path matching is the easy part; real exchanges fail on partial fill margin releases, self-trade prevention, borderline liquidations, Auto-Deleveraging (ADL), and floating-point rounding crumbs. Using decimal.js strings across boundaries and explicit handlers for each edge case kept balances exact.",
+      },
+      {
+        title: "Breaking a vast domain into clear boundaries",
+        detail:
+          "A perpetual futures exchange packs an enormous amount of business logic — order books, risk limits, mark prices, funding rates, live order feeds, and portfolio accounting. Separating API gateway, WebSocket fan-out, matching engine, and DB writer made a complex system understandable piece by piece.",
       },
     ],
   },
@@ -240,15 +238,14 @@ export const projectsData: ProjectItem[] = [
       "TypeScript (End-to-End)",
     ],
     problem:
-      "Simple note apps are usually single-player or poll slowly, while naive WebSocket tracking flickers a teammate offline the moment they close or refresh just one browser tab.",
+      "Conventional collaboration tools take too much setup just to share quick notes and tasks with teammates, while simple real-time apps break down when multiple browser tabs or concurrent edits overlap.",
     points: [
-      "One-click demo (/demo) provisions an instant seeded workspace with notes, tasks, and a live simulated teammate (or 2nd browser tab sync) with zero signup.",
+      "Plug-and-play shared rooms let teammates jump into shared sticky notes and task checklists immediately, including an instant zero-signup sandbox demo.",
       "Migrated the entire codebase from JavaScript to strict TypeScript across the React 18 frontend, Express 5 API, and shared Socket contracts.",
-      "Connection-counted presence map (Map<roomId, Map<userId, socketCount>>) keeps users online across multiple open tabs until their last tab closes.",
+      "Connection-counted presence map tracks active sockets across tabs so closing one browser tab never flickers a teammate offline.",
       "Live note edit locks ('Editing...') notify teammates in the room and clean up automatically if someone disconnects.",
       "Optimistic UI updates roll back cleanly at the item level on failure without overwriting teammates' concurrent work.",
       "passwordChangedAt checks revoke old JWTs across both HTTP requests and Socket.io handshakes.",
-      "Covered by 15 Jest suites / 57 tests on the frontend and 2 suites / 8 tests on the backend.",
     ],
     diagram: {
       id: "atrio-arch",
@@ -307,35 +304,30 @@ export const projectsData: ProjectItem[] = [
     },
     decisions: [
       {
-        title: "Persist over REST before broadcasting via Socket.io",
+        title: "Plug-and-play rooms instead of heavy workspace setup",
         detail:
-          "MongoDB writes finish through validated Express routes before Socket.io shares updates with the room.",
-        tradeoff:
-          "Adds a slightly longer round-trip for the writer, hidden smoothly behind optimistic UI updates and item-level rollback.",
+          "Conventional collaboration tools demand heavy onboarding, workspace configuration, and clutter before you can write a single note. I built Atrio to be instant plug-and-play: open a room, drop notes and tasks, and collaborate right away.",
       },
       {
-        title: "In-memory reference-counted presence",
+        title: "Fast, reliable sync across every connected device and tab",
         detail:
-          "Tracks open socket counts per (roomId, userId) so closing one tab does not mark a user offline.",
-        tradeoff:
-          "State lives on a single Render instance; horizontal scaling would need a Redis adapter.",
+          "Collaboration breaks down when edits lag or opening two tabs shows false offline flickers. Confirming writes before broadcasting over Socket.io and counting open connections per user keeps every device and tab in fast, accurate sync.",
       },
       {
-        title: "Stateless passwordChangedAt revocation",
+        title: "Frictionless teamwork with live edit locks and safe recovery",
         detail:
-          "Comparing token iat timestamps against user.passwordChangedAt invalidates old sessions across HTTP and sockets without a token blocklist.",
-        tradeoff:
-          "Requires checking the user record on authenticated API calls and socket handshakes.",
+          "Sharing a live board shouldn't mean teammates overwrite each other's sentences. Clear note-editing locks show who is typing, disconnects release locks automatically, and failed saves roll back only that single item without disrupting the room.",
       },
     ],
   },
   {
     slug: "virtual2reality",
     name: "Virtual2Reality",
+    badge: "Client Project · Built End-to-End",
     repoSlug: "SumedhGaikwad03/virtual-reality",
     imageUrl: "/previews/virtual2reality.jpg",
     oneLiner:
-      "Live property platform (virtual2reality.in) and internal CRM built for Virtual Reality — with VAPID Web Push lead alerts, server-rendered SEO routes, Tara property finder, and Cloudinary media.",
+      "Live property platform (virtual2reality.in) and internal CRM built for Virtual Reality — with lead & visit scheduling, employee roles, VAPID alerts, and SEO pages.",
     tags: ["React 19", "Express 5", "PostgreSQL 17", "Prisma 7", "VAPID Web Push", "SEO SSR"],
     liveUrl: "https://www.virtual2reality.in/",
     githubUrl: "https://github.com/SumedhGaikwad03/virtual-reality",
@@ -350,24 +342,24 @@ export const projectsData: ProjectItem[] = [
       "PWA Service Worker",
     ],
     problem:
-      "Virtual Reality (a Pune real estate firm) outgrew a static landing page and Google Sheets lead tracker — they needed an internal CRM for projects, rentals, scheduled visits, and leads alongside crawler-indexable public listings.",
+      "Virtual Reality (a Pune real estate firm) started with a simple landing page and Google Sheets lead tracking — they needed an easy-to-onboard CRM for managing properties, buyer leads, scheduled visits, and team access alongside search-indexable public project pages.",
     points: [
-      "Full internal admin CRM for Virtual Reality managing developers, projects, unit configurations, rentals, scheduled visits, lead ownership, and dashboard insights under bcrypt + HS256 JWT auth, Helmet, and rate limiting.",
-      "Real-time CRM notifications using VAPID Web Push (web-push + PWA sw.js) alert subscribed admin devices on new property leads or rental enquiries, pruning expired 404/410 endpoints automatically.",
-      "Server-rendered SEO pages (/projects-in-pune, /location/*, developer and project routes), Schema.org JSON-LD, sitemap.xml, and robots.txt built by Express on Render, served through Vercel rewrites with s-maxage / stale-while-revalidate headers and live Vite asset hash extraction.",
-      "Includes Tara, a database-grounded property advisor that answers buyer questions strictly from published catalog inventory.",
-      "Uses 64-bit BigInt paise integers so Crore and Lakh price calculations stay exact, plus DNS pre-flight private/loopback IP checks guarding the listing importer against SSRF.",
+      "Full internal admin CRM designed to be easy to onboard for daily brokerage workflows: managing developers, projects, unit configurations, rental inventory, scheduled property visits, and buyer enquiries.",
+      "Built-in employee management and role-based access control (`FOUNDER` vs `EMPLOYEE`) so founders view organization-wide metrics while employees manage their own assigned leads, creators, and scheduled visits alongside shared rental ops.",
+      "Deterministic built-in website builder: staff enter a developer, project, unit configurations, highlights, and Cloudinary media once inside the CRM, and publishing deterministically builds the live property URL and structured catalog.",
+      "Instant CRM notifications using VAPID Web Push (`web-push` + PWA `sw.js`) minimize lead response delays by alerting the team on new property enquiries, rental leads, and visit updates.",
+      "Server-rendered SEO pages (`/projects-in-pune`, `/location/*`, developer and project routes), Schema.org JSON-LD, `sitemap.xml`, and `robots.txt` served by Express through Vercel rewrites, plus Tara (a database-grounded buyer advisor).",
     ],
     diagram: {
       id: "v2r-arch",
-      title: "Public Discovery, SEO Rewrites & Admin CRM",
+      title: "Public Discovery, SEO Rewrites & Role-Based CRM",
       nodes: [
         {
           id: "browser",
           label: "Browser",
-          role: "Buyers & CRM users",
+          role: "Buyers & CRM team",
           description:
-            "Home buyers browsing listings and chatting with Tara, plus staff managing projects, rentals, visits, and leads in the CRM.",
+            "Home buyers browsing properties and chatting with Tara, plus Founders and Employees managing leads, visits, rentals, and publishing projects.",
           x: 13,
           y: 30,
         },
@@ -383,9 +375,9 @@ export const projectsData: ProjectItem[] = [
         {
           id: "express",
           label: "Express on Render",
-          role: "API & SEO HTML",
+          role: "API, RBAC & SEO HTML",
           description:
-            "Express 5 TypeScript backend handling public search, JWT/Helmet/rate-limited CRM workflows, SSRF-checked imports, and SEO HTML.",
+            "Express 5 backend handling public search, Founder/Employee role checks, lead & visit workflows, project publishing, and server-rendered SEO pages.",
           x: 63,
           y: 30,
         },
@@ -394,7 +386,7 @@ export const projectsData: ProjectItem[] = [
           label: "Prisma 7",
           role: "@prisma/adapter-pg",
           description:
-            "Typed repository layer enforcing publication guards, rental/visit ownership rules, and BigInt paise pricing conversions.",
+            "Typed repository layer enforcing publication boundaries, lead ownership vs creator attribution, and visit scheduling rules.",
           x: 87,
           y: 30,
         },
@@ -403,7 +395,7 @@ export const projectsData: ProjectItem[] = [
           label: "Web Push",
           role: "VAPID + sw.js alerts",
           description:
-            "Delivers real-time browser push notifications via VAPID keys to CRM admins on new buyer or rental leads and auto-cleans gone 404/410 subscriptions.",
+            "Delivers instant browser push alerts via VAPID keys to CRM admins on new buyer or rental leads and auto-cleans gone 404/410 subscriptions.",
           x: 38,
           y: 78,
         },
@@ -421,7 +413,7 @@ export const projectsData: ProjectItem[] = [
           label: "PostgreSQL 17",
           role: "Relational store",
           description:
-            "Stores developers, projects, unit configurations, rentals, visits, leads, media, admins, and VAPID push subscriptions.",
+            "Stores employee accounts, developers, projects, unit configurations, rentals, visits, leads, media, and VAPID push subscriptions.",
           x: 87,
           y: 78,
         },
@@ -435,41 +427,33 @@ export const projectsData: ProjectItem[] = [
         { id: "v6", from: "express", to: "webpush", label: "VAPID push", step: 5, curveOffset: -30 },
       ],
       flows: [
-        "Browser -> Vercel (SPA and rewrites) -> Express on Render (API and server-rendered SEO pages) -> Prisma -> PostgreSQL",
+        "Browser -> Vercel (SPA and rewrites) -> Express on Render (API, RBAC, & SEO pages) -> Prisma -> PostgreSQL",
         "Express on Render -> Cloudinary (memory-buffered media uploads)",
-        "Express on Render -> Web Push (VAPID CRM lead and rental notifications)",
+        "Express on Render -> Web Push (VAPID CRM lead and visit alerts)",
       ],
       textEquivalent:
-        "Requests hit Vercel, which serves the React 19 PWA and proxies API and SEO routes through vercel.json rewrites to Express on Render. Express renders SEO HTML with live bundle hashes and handles CRM, rental, visit, and buyer workflows through Prisma and PostgreSQL 17, while streaming media to Cloudinary and dispatching VAPID Web Push alerts.",
+        "Requests hit Vercel, which serves the React 19 PWA and proxies API and SEO routes through vercel.json rewrites to Express on Render. Express enforces Founder and Employee access, renders SEO HTML, and runs lead, visit, rental, and publishing workflows through Prisma and PostgreSQL 17 while streaming media to Cloudinary and sending VAPID Web Push alerts.",
     },
     decisions: [
       {
-        title: "Server-rendered SEO via Vercel rewrites & live asset resolution",
+        title: "Minimizing lead response delays with VAPID push alerts",
         detail:
-          "Crawler routes rewrite via vercel.json to Express on Render with s-maxage and stale-while-revalidate caching, rendering Schema.org metadata HTML and extracting active hashed Vite JS/CSS bundles.",
-        tradeoff:
-          "SEO HTML relies on the Render backend warm path instead of running inside Vercel Edge functions.",
+          "Enquiries sitting inside a spreadsheet wait until someone remembers to refresh it — costing real estate teams hot buyers. Adding VAPID Web Push alerts directly into the CRM notifies subscribed team devices the moment a new enquiry or scheduled visit arrives.",
       },
       {
-        title: "Best-effort VAPID Web Push for CRM leads",
+        title: "A deterministic website publisher inside an easy-to-onboard CRM",
         detail:
-          "Lead and rental submissions dispatch async VAPID Web Push payloads to subscribed CRM admin devices via PWA sw.js, pruning expired 404/410 subscriptions automatically.",
-        tradeoff:
-          "Push delivery runs isolated from the lead transaction so browser push errors never block enquiries.",
+          "Manually coding pages for every new residential launch bottlenecked updates. I built an approachable CMS inside the CRM so non-technical staff add a developer, project details, pricing, and media once — and publishing deterministically spins up live project pages.",
       },
       {
-        title: "DNS pre-flight SSRF checks on listing imports",
+        title: "Employee management and role-based access for leads & visits",
         detail:
-          "import/scraper.ts resolves DNS and blocks private, loopback, and link-local IP ranges before fetching URLs (with a 2 MB limit and 10s timeout).",
-        tradeoff:
-          "Adds a quick lookup step before fetching external listing pages.",
+          "As the team grew, sharing one flat admin account risked mixing up client calls and follow-ups. Adding employee accounts with Founder and Employee roles gives each agent clean visibility into their own leads and scheduled visits while keeping rental operations shared.",
       },
       {
-        title: "64-bit BigInt pricing in paise",
+        title: "Server-rendered SEO pages behind Vercel rewrites",
         detail:
-          "Storing Crore and Lakh prices as integer paise in PostgreSQL eliminates floating-point rounding drift.",
-        tradeoff:
-          "Needs explicit BigInt string conversion across API JSON boundaries.",
+          "Property buyers discover listings on Google, where an empty client-rendered SPA falls short. Rewriting crawler routes in vercel.json to Express on Render serves full metadata HTML, Schema.org markup, and sitemaps directly from PostgreSQL while keeping the interactive React app intact.",
       },
     ],
   },
