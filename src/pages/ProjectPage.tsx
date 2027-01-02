@@ -38,9 +38,16 @@ export default function ProjectPage() {
         </Link>
 
         <div className="space-y-3">
-          <h1 className="font-serif text-[36px] md:text-[46px] font-normal leading-[1.1] tracking-[-0.02em] text-text">
-            {project.name}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-serif text-[36px] md:text-[46px] font-normal leading-[1.1] tracking-[-0.02em] text-text">
+              {project.name}
+            </h1>
+            {project.badge && (
+              <span className="inline-flex items-center rounded-[6px] border border-border-hover bg-surface-2 px-2.5 py-1 font-mono text-[14px] font-medium text-text">
+                {project.badge}
+              </span>
+            )}
+          </div>
           <p className="max-w-[60ch] text-[17px] md:text-[18px] text-muted leading-relaxed">
             {project.oneLiner}
           </p>
@@ -132,11 +139,15 @@ export default function ProjectPage() {
         </div>
       </section>
 
-      {/* Engineering Decisions */}
+      {/* Key Decisions */}
       <section aria-labelledby="decisions-heading" className="space-y-5">
         <SectionHeading id="decisions-heading" title="Key Decisions" />
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div
+          className={`grid gap-4 ${
+            project.decisions.length === 4 ? "md:grid-cols-2" : "md:grid-cols-3"
+          }`}
+        >
           {project.decisions.map((decision) => (
             <div
               key={decision.title}
@@ -147,9 +158,6 @@ export default function ProjectPage() {
               </h3>
               <p className="text-[15px] text-muted leading-relaxed">
                 {decision.detail}
-              </p>
-              <p className="text-[14px] text-faint border-t border-border pt-2.5 leading-relaxed">
-                Tradeoff: {decision.tradeoff}
               </p>
             </div>
           ))}

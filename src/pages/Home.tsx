@@ -232,6 +232,12 @@ export default function Home() {
                       </a>
                     </div>
 
+                    {project.badge && (
+                      <span className="inline-flex items-center rounded-[6px] border border-border-hover bg-surface-2 px-2.5 py-0.5 font-mono text-[14px] font-medium text-text">
+                        {project.badge}
+                      </span>
+                    )}
+
                     <p className="text-[15px] text-muted leading-relaxed">
                       {project.oneLiner}
                     </p>
