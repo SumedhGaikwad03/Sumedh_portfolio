@@ -91,6 +91,7 @@ describe("Sumedh Gaikwad Portfolio — Full App Verification", () => {
     expect(within(workSection).queryByText("SumedhGaikwad03/Perps")).toBeNull();
     expect(within(workSection).getAllByText("Source")).toHaveLength(3);
     expect(within(workSection).getByText("VAPID Web Push")).toBeInTheDocument();
+    expect(within(workSection).getByText("Client Project · Built End-to-End")).toBeInTheDocument();
 
     // Experience preserves original job locations in Pune & Virtual Reality story
     const experienceSection = document.getElementById("experience")!;
